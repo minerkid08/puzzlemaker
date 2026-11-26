@@ -17,7 +17,7 @@ static char procRunning = 0;
 
 void processString(const char* str, char* out);
 
-int runCmd(char* cmd)
+int runCmd(char* cmd, int ignoreExitCode)
 {
 	processString(cmd, buf);
 	memset(proc, 0, 1024);
@@ -111,7 +111,7 @@ int runCmd(char* cmd)
 
 	DWORD exitCode = 0;
 	GetExitCodeProcess(pi.hProcess, &exitCode);
-	if (exitCode)
+	if (exitCode && ignoreExitCode == 0)
 	{
 		printf("command line: '%s'\n", proc);
 		printf("working dir: '%s'\n", compileStatus.workingDir);
@@ -152,7 +152,7 @@ DWORD WINAPI compileThread(LPVOID data)
 			}
 			else
 			{
-				if (runCmd((char*)step->cmd))
+				if (runCmd((char*)step->cmd, step->ignoreExitCode))
 					compileStatus.failed = 1;
 			}
 			if (compileStatus.failed || compileStatus.currentStep == -1)
@@ -166,6 +166,7 @@ DWORD WINAPI compileThread(LPVOID data)
 
 void startCompileThread()
 {
+	compileStatus.failed = 1;
 	loadTaskList();
 	char* p2ce = strdup(compileStatus.p2ce);
 	int j = 0;

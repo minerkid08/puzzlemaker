@@ -1,6 +1,7 @@
 #include "voxel/itemIntersection.h"
 #include "cglm/mat4.h"
 #include "cglm/types.h"
+#include "cglm/vec3.h"
 #include "item/item.h"
 #include <math.h>
 
@@ -69,9 +70,18 @@ void genOBB(vec3 a, vec3 b, mat4 rotMatrix, vec3 posOffset, OBB* obb)
 	vec3 dirx = {1, 0, 0};
 	vec3 diry = {0, 1, 0};
 	vec3 dirz = {0, 0, 1};
-	glm_mat4_mulv3(rotMatrix, dirx, 1, obb->axes[0]);
-	glm_mat4_mulv3(rotMatrix, diry, 1, obb->axes[1]);
-	glm_mat4_mulv3(rotMatrix, dirz, 1, obb->axes[2]);
+	if (rotMatrix)
+	{
+		glm_mat4_mulv3(rotMatrix, dirx, 1, obb->axes[0]);
+		glm_mat4_mulv3(rotMatrix, diry, 1, obb->axes[1]);
+		glm_mat4_mulv3(rotMatrix, dirz, 1, obb->axes[2]);
+	}
+	else
+	{
+		glm_vec3_copy(dirx, obb->axes[0]);
+		glm_vec3_copy(diry, obb->axes[1]);
+		glm_vec3_copy(dirz, obb->axes[2]);
+	}
 }
 
 char itemIntersectsVoxel(Item* item, vec3 pos, float size)

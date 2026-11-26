@@ -1,60 +1,138 @@
 {
-  "voxel": {
-	  "blackEditor": "blackVoxel.png",
-	  "whiteEditor": "whiteVoxel.png",
-	  "blackMiniEditor": "blackMiniVoxel.png",
-	  "whiteMiniEditor": "whiteMiniVoxel.png",
-	  "nodraw": "TOOLS/TOOLSNODRAW",
-	  "backstage": "ANIM_WP/FRAMEWORK/BACKPANELS",
-
-	  "blackFloor": "METAL/BLACK_FLOOR_METAL_001C",
-	  "blackWall": "METAL/BLACK_WALL_METAL_002A",
-	  "blackCeiling": "METAL/BLACK_CEILING_METAL_001A",
-	  "whiteFloor": "TILE/WHITE_FLOOR_TILE002A",
-	  "whiteWall": "TILE/WHITE_WALL_STATE",
-	  "whiteCeiling": "TILE/WHITE_CEILING_TILE002A",
-
-	  "blackFloorMini": "METAL/BLACK_FLOOR_METAL_001C",
-	  "blackWallMini": "METAL/BLACK_WALL_METAL_002B",
-	  "blackCeilingMini": "METAL/BLACK_CEILING_METAL_001A",
-	  "whiteFloorMini": "TILE/WHITE_FLOOR_TILE002A",
-	  "whiteWallMini": "TILE/WHITE_WALL_TILE003F",
-	  "whiteCeilingMini": "TILE/WHITE_CEILING_TILE002A"
-  },
-  "antline": {
-    "editorAntlineTex": "antline.png",
-    "editorAntlineActiveTex": "antline-active.png",
-    "editorCheckTex": "check.png",
-    "editorCheckActiveTex": "check-active.png",
-
-    "dotSize": 16,
-    "checkSize": 32,
-
-    "lineTex": "signage/indicator_lights/indicator_lights_wall",
-    "cornerTex": "signage/indicator_lights/indicator_lights_corner_wall",
-    "checkTex": "signage/signage_doorstate",
-    "lineDotCountx": 4,
-    "lineDotCounty": 1,
-    "cornerDotCountx": 1,
-    "cornerDotCounty": 1
- },
- "postProcessing": [
-	  {
-		  "name": "testchamber",
+	"voxel": {
+		"tiles": [
+			{
+				"name": "black64",
+				"portalable": false,
+				"tileWidth": 1,
+				"tileHeight": 1,
+				"textureWidth": 256,
+				"textureHeight": 256,
+				"editorTexture": "blackVoxel64.png",
+				"wallTexture": "METAL/BLACK_WALL_METAL_002A",
+				"floorTexture": "METAL/BLACK_FLOOR_METAL_001C",
+				"ceilingTexture": "METAL/BLACK_CEILING_METAL_001A",
+				"fallback": "black32"
+			},
+			{
+				"name": "black32",
+				"portalable": false,
+				"tileWidth": 0.5,
+				"tileHeight": 0.5,
+				"textureWidth": 128,
+				"textureHeight": 128,
+				"editorTexture": "blackVoxel32.png",
+				"wallTexture": "METAL/BLACK_WALL_METAL_002B",
+				"floorTexture": "METAL/BLACK_FLOOR_METAL_001C",
+				"ceilingTexture": "METAL/BLACK_CEILING_METAL_001A"
+			},
+			{
+				"name": "black128",
+				"portalable": false,
+				"tileWidth": 2,
+				"tileHeight": 2,
+				"textureWidth": 512,
+				"textureHeight": 512,
+				"editorTexture": "blackVoxel128.png",
+				"wallTexture": "METAL/BLACK_WALL_METAL_002C",
+				"floorTexture": "METAL/BLACK_FLOOR_METAL_001C",
+				"ceilingTexture": "METAL/BLACK_CEILING_METAL_001A",
+				"fallback": "black64"
+			},
+			{
+				"name": "black256",
+				"portalable": false,
+				"tileWidth": 4,
+				"tileHeight": 4,
+				"textureWidth": 1024,
+				"textureHeight": 1024,
+				"editorTexture": "blackVoxel256.png",
+				"wallTexture": "METAL/BLACK_WALL_METAL_002D",
+				"floorTexture": "METAL/BLACK_FLOOR_METAL_001C",
+				"ceilingTexture": "METAL/BLACK_CEILING_METAL_001A",
+				"fallback": "black64"
+			},
+			{
+				"name": "white64",
+				"portalable": true,
+				"tileWidth": 1,
+				"tileHeight": 1,
+				"textureWidth": 256,
+				"textureHeight": 256,
+				"editorTexture": "whiteVoxel64.png",
+				"wallTexture": "TILE/WHITE_WALL_STATE",
+				"floorTexture": "TILE/WHITE_FLOOR_TILE002A",
+				"ceilingTexture": "TILE/WHITE_CEILING_TILE002A",
+				"fallback": "white32"
+			},
+			{
+				"name": "white32",
+				"portalable": true,
+				"tileWidth": 0.5,
+				"tileHeight": 0.5,
+				"textureWidth": 128,
+				"textureHeight": 128,
+				"editorTexture": "whiteVoxel32.png",
+				"wallTexture": "TILE/WHITE_WALL_TILE003F",
+				"floorTexture": "TILE/WHITE_FLOOR_TILE002A",
+				"ceilingTexture": "TILE/WHITE_CEILING_TILE002A"
+			},
+			{
+				"name": "white64x128",
+				"portalable": true,
+				"tileWidth": 1,
+				"tileHeight": 2,
+				"textureWidth": 256,
+				"textureHeight": 512,
+				"editorTexture": "whiteVoxel64x128.png",
+				"wallTexture": "TILE/WHITE_WALL_TILE003A",
+				"floorTexture": "TILE/WHITE_FLOOR_TILE002A",
+				"ceilingTexture": "TILE/WHITE_CEILING_TILE002A"
+			}
+		],
+		"nodraw": "TOOLS/TOOLSNODRAW",
+		"backstage": "ANIM_WP/FRAMEWORK/BACKPANELS"
+	},
+	"antline": {
+		"editorAntlineTex": "antline.png",
+		"editorAntlineActiveTex": "antline-active.png",
+		"editorCheckTex": "check.png",
+		"editorCheckActiveTex": "check-active.png",
+		"dotSize": 16,
+		"checkSize": 32,
+		"lineTex": "signage/indicator_lights/indicator_lights_wall",
+		"cornerTex": "signage/indicator_lights/indicator_lights_corner_wall",
+		"checkTex": "signage/signage_doorstate",
+		"lineDotCountx": 4,
+		"lineDotCounty": 1,
+		"cornerDotCountx": 1,
+		"cornerDotCounty": 1
+	},
+	"postProcessing": [
+		{
+			"name": "testchamber",
 			"tonemap": {
 				"enabled": true,
 				"maxExposure": 3,
-	    	"minExposure": 0.5,
-	    	"tonemapRate": 0.25,
-	    	"brightPixelPercent": 5
+				"minExposure": 0.5,
+				"tonemapRate": 0.25,
+				"brightPixelPercent": 5
 			},
 			"fog": {
 				"enabled": true,
-				"primaryColor": [40, 53, 64],
-	    	"secondaryColor": [40, 53, 64],
-	    	"start": 128,
-	    	"end": 5000,
-	    	"density": 1
+				"primaryColor": [
+					40,
+					53,
+					64
+				],
+				"secondaryColor": [
+					40,
+					53,
+					64
+				],
+				"start": 128,
+				"end": 5000,
+				"density": 1
 			},
 			"colorCorrection": {
 				"enabled": false,
@@ -65,6 +143,6 @@
 				"fadeOutDuration": 0,
 				"filename": ""
 			}
-	  }
-  ]
+		}
+	]
 }

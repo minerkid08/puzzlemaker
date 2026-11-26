@@ -4,11 +4,46 @@
 #include "sound.h"
 #include "utils.h"
 #include "voxel/voxel.h"
+#include "voxel/voxelConfig.h"
 
 #define ACTION_PUSH 1
 #define ACTION_PULL 2
 #define ACTION_PORT 3
 #define ACTION_SIZE 4
+
+void incVoxelSize(Voxel* voxel, int side)
+{
+	int limit = 0;
+	int p = voxel->portalability[side].portal;
+	if (p & voxelConfig->portalBit)
+		limit = voxelConfig->portalCount;
+	else
+		limit = voxelConfig->noportalCount;
+
+	int c = p & ~(voxelConfig->portalBit);
+	c++;
+	if (c >= limit)
+		c = 0;
+	int p2 = c | (p & voxelConfig->portalBit);
+	voxel->portalability[side].portal = p2;
+}
+
+void togglePortalability(Voxel* voxel, int side)
+{
+	int limit = 0;
+	int p = voxel->portalability[side].portal;
+	if (p & voxelConfig->portalBit)
+		limit = voxelConfig->noportalCount;
+	else
+		limit = voxelConfig->portalCount;
+
+	int c = p & ~(voxelConfig->portalBit);
+	if (c >= limit)
+		c = 0;
+	int port = (p & voxelConfig->portalBit);
+	int p2 = c | (port ^ voxelConfig->portalBit);
+	voxel->portalability[side].portal = p2;
+}
 
 void modify2dSelection(int action)
 {
@@ -80,12 +115,12 @@ void modify2dSelection(int action)
 			else if (action == ACTION_PORT)
 			{
 				Voxel* v = getVoxelv(pos);
-				v->portalability[selection.voxelDir] ^= 1;
+				togglePortalability(v, selection.voxelDir);
 			}
 			else if (action == ACTION_SIZE)
 			{
 				Voxel* v = getVoxelv(pos);
-				v->portalability[selection.voxelDir] ^= 2;
+				incVoxelSize(v, selection.voxelDir);
 			}
 		}
 	}
@@ -131,12 +166,12 @@ void modify3dSelection(int action)
 					Voxel* v = getVoxel(x, y, z);
 					if (v->solid)
 					{
-						v->portalability[0] ^= 1;
-						v->portalability[1] ^= 1;
-						v->portalability[2] ^= 1;
-						v->portalability[3] ^= 1;
-						v->portalability[4] ^= 1;
-						v->portalability[5] ^= 1;
+						togglePortalability(v, 0);
+						togglePortalability(v, 1);
+						togglePortalability(v, 2);
+						togglePortalability(v, 3);
+						togglePortalability(v, 4);
+						togglePortalability(v, 5);
 					}
 					else
 					{
@@ -146,7 +181,7 @@ void modify3dSelection(int action)
 							ivec3 pos = {x - (*dir)[0], y - (*dir)[1], z - (*dir)[2]};
 							Voxel* v2 = getVoxelv(pos);
 							if (v2->solid)
-								v2->portalability[i] ^= 1;
+								togglePortalability(v2, i);
 						}
 					}
 				}
@@ -155,12 +190,12 @@ void modify3dSelection(int action)
 					Voxel* v = getVoxel(x, y, z);
 					if (v->solid)
 					{
-						v->portalability[0] ^= 2;
-						v->portalability[1] ^= 2;
-						v->portalability[2] ^= 2;
-						v->portalability[3] ^= 2;
-						v->portalability[4] ^= 2;
-						v->portalability[5] ^= 2;
+						incVoxelSize(v, 0);
+						incVoxelSize(v, 1);
+						incVoxelSize(v, 2);
+						incVoxelSize(v, 3);
+						incVoxelSize(v, 4);
+						incVoxelSize(v, 5);
 					}
 					else
 					{
@@ -170,7 +205,7 @@ void modify3dSelection(int action)
 							ivec3 pos = {x - (*dir)[0], y - (*dir)[1], z - (*dir)[2]};
 							Voxel* v2 = getVoxelv(pos);
 							if (v2->solid)
-								v2->portalability[i] ^= 2;
+								incVoxelSize(v2, i);
 						}
 					}
 				}
@@ -211,7 +246,7 @@ void voxelTogglePortal()
 		return;
 	}
 
-	selection.voxel->portalability[selection.voxelDir] ^= 1;
+	selection.voxel->portalability[selection.voxelDir].portal ^= voxelConfig->portalBit;
 }
 
 void voxelToggleSize()
@@ -225,5 +260,5 @@ void voxelToggleSize()
 		return;
 	}
 
-	selection.voxel->portalability[selection.voxelDir] ^= 2;
+	incVoxelSize(selection.voxel, selection.voxelDir);
 }

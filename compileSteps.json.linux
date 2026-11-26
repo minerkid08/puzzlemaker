@@ -1,6 +1,11 @@
 {
 	"steps": [
 		{
+			"name": "mkdir",
+			"cmd": "mkdir sdk_content/maps/puzzlemakerMaps/%d",
+			"ignoreExitCode": true
+		},
+		{
 			"name": "cp1",
 			"cmd": "cp %c/maps/%f.vmf sdk_content/maps/puzzlemakerMaps"
 		},

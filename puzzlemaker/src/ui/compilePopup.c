@@ -9,7 +9,7 @@
 float frac = 0;
 
 static char open = 0;
-static char compileRunning = 0;
+char compileRunning = 0;
 void openCompilePopup()
 {
 	open = 1;

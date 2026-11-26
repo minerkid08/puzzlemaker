@@ -25,8 +25,12 @@ typedef struct
 {
 	unsigned char solid : 1;
 	unsigned char faces : 7;
-	char portalability[6];
-	char subVoxels;
+	struct
+	{
+		unsigned char portal : 7;
+		unsigned char rendered : 1;
+	} portalability[6];
+	unsigned char subVoxels;
 } Voxel;
 
 void initVoxels();

@@ -8,61 +8,118 @@
 #include "mapsettings.h"
 #include "packages/package.h"
 #include "utils.h"
+#include "voxel/tile.h"
 #include "voxel/voxelConfig.h"
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
 Theme* currentTheme;
 Theme* themeList;
 
-#ifdef __linux__
 __attribute__((constructor)) static void themeInit()
-#else
-void themeInit()
-#endif
 {
 	themeList = dynList_new(0, sizeof(Theme));
 }
 
-#if defined(_MSC_VER)
-#pragma section(".CRT$XCU", read)
+static void loadTiles(Theme* theme, Tile* tile, cJSON* json)
+{
+	tile->name = jsonGetStrD(json, "name");
+	tile->portalable = jsonGetBool(json, "portalable");
+	tile->tileWidth = jsonGetFloat(json, "tileWidth");
+	tile->tileHeight = jsonGetFloat(json, "tileHeight");
+	tile->textureWidth = jsonGetInt(json, "textureWidth");
+	tile->textureHeight = jsonGetInt(json, "textureHeight");
+	tile->wallTexture = jsonGetStrD(json, "wallTexture");
+	tile->ceilingTexture = jsonGetStrD(json, "ceilingTexture");
+	tile->floorTexture = jsonGetStrD(json, "floorTexture");
+	tile->fallback = (Tile*)jsonGetStrC(json, "fallback", 0);
 
-__declspec(allocate(".CRT$XCU")) void (*themeInitPtr)(void) = themeInit;
-
-#pragma comment(linker, "/include:themeInitPtr")
-#endif
+	const char* editorTexture = jsonGetStr(json, "editorTexture");
+	tile->editorTexture = assetManagerLoadTexture(editorTexture, 0);
+	if (tile->tileWidth == 0.5 && tile->tileHeight == 0.5)
+	{
+		if (tile->portalable)
+			theme->voxelCfg.miniPortalTile = tile;
+		else
+			theme->voxelCfg.miniNoportalTile = tile;
+	}
+}
 
 static void loadVoxelConfig(Theme* theme, cJSON* json)
 {
 	theme->voxelCfg.nodraw = jsonGetStrD(json, "nodraw");
 	theme->voxelCfg.backstage = jsonGetStrD(json, "backstage");
+	cJSON* arr = jsonGetArray(json, "tiles");
+	int l = cJSON_GetArraySize(arr);
 
-	theme->voxelCfg.blackFloor = jsonGetStrD(json, "blackFloor");
-	theme->voxelCfg.blackWall = jsonGetStrD(json, "blackWall");
-	theme->voxelCfg.blackCeiling = jsonGetStrD(json, "blackCeiling");
-	theme->voxelCfg.whiteFloor = jsonGetStrD(json, "whiteFloor");
-	theme->voxelCfg.whiteWall = jsonGetStrD(json, "whiteWall");
-	theme->voxelCfg.whiteCeiling = jsonGetStrD(json, "whiteCeiling");
+	int portalCount = 0;
+	int noportalCount = 0;
+	for (int i = 0; i < l; i++)
+	{
+		cJSON* j = jsonArrGetObject(arr, i);
+		char p = jsonGetBool(j, "portalable");
+		if (p)
+			portalCount++;
+		else
+			noportalCount++;
+		popStackFrame();
+	}
 
-	theme->voxelCfg.blackFloorMini = jsonGetStrD(json, "blackFloorMini");
-	theme->voxelCfg.blackWallMini = jsonGetStrD(json, "blackWallMini");
-	theme->voxelCfg.blackCeilingMini = jsonGetStrD(json, "blackCeilingMini");
-	theme->voxelCfg.whiteFloorMini = jsonGetStrD(json, "whiteFloorMini");
-	theme->voxelCfg.whiteWallMini = jsonGetStrD(json, "whiteWallMini");
-	theme->voxelCfg.whiteCeilingMini = jsonGetStrD(json, "whiteCeilingMini");
+	if (portalCount == 0)
+		errorf("no portalable tiles found in theme");
+	if (noportalCount == 0)
+		errorf("no non portalable tiles found in theme");
 
-	char flags = 0;
-	const char* blackEditor = jsonGetStr(json, "blackEditor");
-	theme->voxelCfg.blackEditor = assetManagerLoadTexture(blackEditor, 0);
+	int c = max(portalCount, noportalCount);
+	int b = 0;
+	for (int i = 0; i < 7; i++)
+	{
+		if (c < pow(2, i))
+		{
+			b = pow(2, i);
+			break;
+		}
+	}
 
-	const char* whiteEditor = jsonGetStr(json, "whiteEditor");
-	theme->voxelCfg.whiteEditor = assetManagerLoadTexture(whiteEditor, 0);
+	int arrSize = b + noportalCount;
 
-	const char* blackMiniEditor = jsonGetStr(json, "blackMiniEditor");
-	theme->voxelCfg.blackMiniEditor = assetManagerLoadTexture(blackMiniEditor, 0);
+	theme->voxelCfg.tiles = dynList_new(arrSize, sizeof(Tile));
+	theme->voxelCfg.noportalCount = noportalCount;
+	theme->voxelCfg.portalCount = portalCount;
+	theme->voxelCfg.portalBit = b;
+	theme->voxelCfg.miniNoportalTile = 0;
+	theme->voxelCfg.miniPortalTile = 0;
 
-	const char* whiteMiniEditor = jsonGetStr(json, "whiteMiniEditor");
-	theme->voxelCfg.whiteMiniEditor = assetManagerLoadTexture(whiteMiniEditor, 0);
+	int portalIndex = 0;
+	int noportalIndex = 0;
+
+	for (int i = 0; i < l; i++)
+	{
+		cJSON* j = jsonArrGetObject(arr, i);
+
+		char p = jsonGetBool(j, "portalable");
+		int index = 0;
+		if (p)
+		{
+			index = portalIndex + b;
+			portalIndex++;
+		}
+		else
+		{
+			index = noportalIndex;
+			noportalIndex++;
+		}
+
+		Tile* tile = &theme->voxelCfg.tiles[index];
+		loadTiles(theme, tile, j);
+		popStackFrame();
+	}
+
+	if (theme->voxelCfg.miniPortalTile == 0)
+		errorf("no mini portal tile defined\n");
+	if (theme->voxelCfg.miniNoportalTile == 0)
+		errorf("no mini non portal tile defined\n");
 }
 
 void loadAntlineConfig(Theme* theme, cJSON* json)

@@ -43,12 +43,13 @@ void loadTaskList()
 		CompileStep* step = &compileStatus.compileSteps[i + 1];
 		step->name = jsonGetStrD(item, "name");
 		step->cmd = jsonGetStrD(item, "cmd");
+		step->ignoreExitCode = jsonGetBoolC(item, "ignoreExitCode", 0);
 		popStackFrame();
 	}
 	popStackFrame();
 
 	compileStatus.p2ce = jsonGetStrD(json, "p2ce");
-	compileStatus.maps= jsonGetStrD(json, "maps");
+	compileStatus.maps = jsonGetStrD(json, "maps");
 	compileStatus.bin = jsonGetStrD(json, "bin");
 
 	compileStatus.stepCount++;

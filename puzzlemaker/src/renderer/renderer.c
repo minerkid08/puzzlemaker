@@ -395,14 +395,14 @@ void configVerts(Texture* texture)
 	}
 	else
 	{
-		verts[0].uv[0] = texture->scale[0];
-		verts[0].uv[1] = 0;
-		verts[1].uv[0] = 0;
-		verts[1].uv[1] = 0;
-		verts[3].uv[0] = texture->scale[0];
-		verts[3].uv[1] = texture->scale[1];
-		verts[2].uv[0] = 0;
-		verts[2].uv[1] = texture->scale[1];
+		verts[0].uv[0] = texture->offset[0] + texture->scale[0];
+		verts[0].uv[1] = texture->offset[1] + 0;
+		verts[1].uv[0] = texture->offset[0] + 0;
+		verts[1].uv[1] = texture->offset[1] + 0;
+		verts[3].uv[0] = texture->offset[0] + texture->scale[0];
+		verts[3].uv[1] = texture->offset[1] + texture->scale[1];
+		verts[2].uv[0] = texture->offset[0] + 0;
+		verts[2].uv[1] = texture->offset[1] + texture->scale[1];
 	}
 }
 

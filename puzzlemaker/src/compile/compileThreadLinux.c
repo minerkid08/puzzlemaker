@@ -26,7 +26,7 @@ static char buf[512];
 extern CompileStatus compileStatus;
 static pid_t pid = 0;
 
-int runCmd(char* cmd)
+int runCmd(char* cmd, int ignoreExitCode)
 {
 	processString(cmd, buf);
 
@@ -112,7 +112,7 @@ int runCmd(char* cmd)
 		waitpid(pid, &status, 0);
 		close(stdoutRead);
 		pid = 0;
-		if (status)
+		if (status && ignoreExitCode == 0)
 			compileStatus.failed = 1;
 	}
 	return 0;
@@ -139,7 +139,7 @@ void* compileThread(void* e)
 			}
 			else
 			{
-				if (runCmd((char*)step->cmd))
+				if (runCmd((char*)step->cmd, step->ignoreExitCode))
 					compileStatus.failed = 1;
 			}
 			if (compileStatus.failed || compileStatus.currentStep == -1)
@@ -164,6 +164,7 @@ void resumeCompileThread()
 
 void startCompileThread()
 {
+	compileStatus.failed = 1;
 	loadTaskList();
 	char* p2ce = strdup(compileStatus.p2ce);
 	int j = 0;

@@ -1,49 +1,39 @@
 #include "dynList.h"
 #include "export/brush.h"
+#include "export/export.h"
 #include "item/item.h"
+#include "renderer/texture.h"
 #include "utils.h"
+#include "voxel/itemIntersection.h"
 #include "voxel/voxel.h"
 #include "voxel/voxelConfig.h"
 
+#define SIDE_BACKSTAGE 0x7F
+#define SIDE_GENVOXEL 0x3F
+
+typedef struct
+{
+	ivec3 pos;
+	ivec2 size;
+	int dir;
+	Tile* tile;
+} Face;
+
+Face* faces = 0;
+
 const char* getMat(Voxel* voxel, int dir, char forceMini)
 {
-	char portal = voxel->portalability[dir];
-	if (forceMini)
-		portal |= 2;
-	switch (portal)
-	{
-	case 0: {
-		if (dir == DIR_POS_Y)
-			return voxelConfig->blackFloor;
-		if (dir == DIR_NEG_Y)
-			return voxelConfig->blackCeiling;
-		return voxelConfig->blackWall;
-	}
-	case 1: {
-		if (dir == DIR_POS_Y)
-			return voxelConfig->whiteFloor;
-		if (dir == DIR_NEG_Y)
-			return voxelConfig->whiteCeiling;
-		return voxelConfig->whiteWall;
-	}
-	case 2: {
-		if (dir == DIR_POS_Y)
-			return voxelConfig->blackFloorMini;
-		if (dir == DIR_NEG_Y)
-			return voxelConfig->blackCeilingMini;
-		return voxelConfig->blackWallMini;
-	}
-	case 3: {
-		if (dir == DIR_POS_Y)
-			return voxelConfig->whiteFloorMini;
-		if (dir == DIR_NEG_Y)
-			return voxelConfig->whiteCeilingMini;
-		return voxelConfig->whiteWallMini;
-	}
-	default:
-		return voxelConfig->backstage;
-	}
-	return 0;
+	Tile* tile;
+	if (voxel->portalability[dir].portal & voxelConfig->portalBit)
+		tile = voxelConfig->miniPortalTile;
+	else
+		tile = voxelConfig->miniNoportalTile;
+
+	if (dir == DIR_POS_Y)
+		return tile->floorTexture;
+	if (dir == DIR_NEG_Y)
+		return tile->ceilingTexture;
+	return tile->wallTexture;
 }
 
 void exportVoxel(Voxel* voxel, ivec3 pos, ivec3 size)
@@ -62,74 +52,15 @@ void exportVoxel(Voxel* voxel, ivec3 pos, ivec3 size)
 	{
 		Side* side = &brush->sides[i];
 		side->material = voxelConfig->nodraw;
-	}
-
-	int x = pos[0];
-	int y = pos[1];
-	int z = pos[2];
-
-	if (z + 1 < MAP_SIZE)
-	{
-		Voxel* v2 = getVoxel(x, y, z + 1);
-		if (!v2->solid || v2->subVoxels)
+		if (voxel->faces & (1 << i))
 		{
-			Side* side = &brush->sides[DIR_POS_Z];
-			side->material = getMat(voxel, DIR_POS_Z, 0);
-		}
-	}
-
-	if (z - 1 >= 0)
-	{
-		Voxel* v2 = getVoxel(x, y, z - 1);
-		if (!v2->solid || v2->subVoxels)
-		{
-			Side* side = &brush->sides[DIR_NEG_Z];
-			side->material = getMat(voxel, DIR_NEG_Z, 0);
-		}
-	}
-
-	if (x + 1 < MAP_SIZE)
-	{
-		Voxel* v2 = getVoxel(x + 1, y, z);
-		if (!v2->solid || v2->subVoxels)
-		{
-			Side* side = &brush->sides[DIR_POS_X];
-			side->material = getMat(voxel, DIR_POS_X, 0);
-		}
-	}
-
-	if (x - 1 >= 0)
-	{
-		Voxel* v2 = getVoxel(x - 1, y, z);
-		if (!v2->solid || v2->subVoxels)
-		{
-			Side* side = &brush->sides[DIR_NEG_X];
-			side->material = getMat(voxel, DIR_NEG_X, 0);
-		}
-	}
-
-	if (y + 1 < MAP_SIZE)
-	{
-		Voxel* v2 = getVoxel(x, y + 1, z);
-		if (!v2->solid || v2->subVoxels)
-		{
-			Side* side = &brush->sides[DIR_POS_Y];
-			side->material = getMat(voxel, DIR_POS_Y, 0);
-		}
-	}
-
-	if (y - 1 >= 0)
-	{
-		Voxel* v2 = getVoxel(x, y - 1, z);
-		if (!v2->solid || v2->subVoxels)
-		{
-			Side* side = &brush->sides[DIR_NEG_Y];
-			side->material = getMat(voxel, DIR_NEG_Y, 0);
+			if (voxel->portalability[i].portal == SIDE_BACKSTAGE)
+				side->material = voxelConfig->backstage;
 		}
 	}
 }
 
-char portabilityCheck(Voxel* a, Voxel* b)
+char portabilityCheck(Voxel* a, Voxel* b, int dir)
 {
 	if (a->subVoxels || b->subVoxels)
 		return 1;
@@ -138,18 +69,30 @@ char portabilityCheck(Voxel* a, Voxel* b)
 
 	char out = 0;
 	if (a->faces & (1 << DIR_POS_X))
-		out |= (a->portalability[DIR_POS_X] != b->portalability[DIR_POS_X]);
+		out |= (a->portalability[DIR_POS_X].portal != b->portalability[DIR_POS_X].portal);
 	if (a->faces & (1 << DIR_NEG_X))
-		out |= (a->portalability[DIR_NEG_X] != b->portalability[DIR_NEG_X]);
+		out |= (a->portalability[DIR_NEG_X].portal != b->portalability[DIR_NEG_X].portal);
 	if (a->faces & (1 << DIR_POS_Y))
-		out |= (a->portalability[DIR_POS_Y] != b->portalability[DIR_POS_Y]);
+		out |= (a->portalability[DIR_POS_Y].portal != b->portalability[DIR_POS_Y].portal);
 	if (a->faces & (1 << DIR_NEG_Y))
-		out |= (a->portalability[DIR_NEG_Y] != b->portalability[DIR_NEG_Y]);
+		out |= (a->portalability[DIR_NEG_Y].portal != b->portalability[DIR_NEG_Y].portal);
 	if (a->faces & (1 << DIR_POS_Z))
-		out |= (a->portalability[DIR_POS_Z] != b->portalability[DIR_POS_Z]);
+		out |= (a->portalability[DIR_POS_Z].portal != b->portalability[DIR_POS_Z].portal);
 	if (a->faces & (1 << DIR_NEG_Z))
-		out |= (a->portalability[DIR_NEG_Z] != b->portalability[DIR_NEG_Z]);
+		out |= (a->portalability[DIR_NEG_Z].portal != b->portalability[DIR_NEG_Z].portal);
 	return out;
+}
+
+static char portabilityCheck2(Voxel* a, Voxel* b, int dir)
+{
+	if (a->subVoxels || b->subVoxels)
+		return 1;
+
+	if (a->portalability[dir].rendered)
+		return 1;
+	if (b->faces & (1 << dir))
+		return a->portalability[dir].portal != b->portalability[dir].portal;
+	return 1;
 }
 
 char getVoxelDir(Voxel* v)
@@ -172,7 +115,8 @@ char getVoxelDir(Voxel* v)
 	return -1;
 }
 
-void scanX(Voxel* voxel, int x, int y, int z, int* width, ivec2 tile)
+static void scanX(Voxel* voxel, int x, int y, int z, int* width, ivec2 tile, int dir,
+				  char (*check)(Voxel* a, Voxel* b, int dir))
 {
 	int maxTile = max(tile[0], tile[1]);
 	ivec2 tileNorm = {0, 0};
@@ -188,14 +132,15 @@ void scanX(Voxel* voxel, int x, int y, int z, int* width, ivec2 tile)
 		for (int i = 0; i < maxTile; i++)
 		{
 			Voxel* v2 = getVoxel(x2, y + i * tileNorm[0], z + i * tileNorm[1]);
-			if (portabilityCheck(voxel, v2))
+			if (check(voxel, v2, dir))
 				return;
 		}
 		(*width)++;
 	}
 }
 
-void scanY(Voxel* voxel, int x, int y, int z, int* width, ivec2 tile)
+static void scanY(Voxel* voxel, int x, int y, int z, int* width, ivec2 tile, int dir,
+				  char (*check)(Voxel* a, Voxel* b, int dir))
 {
 	int maxTile = max(tile[0], tile[1]);
 	ivec2 tileNorm = {0, 0};
@@ -211,14 +156,15 @@ void scanY(Voxel* voxel, int x, int y, int z, int* width, ivec2 tile)
 		for (int i = 0; i < maxTile; i++)
 		{
 			Voxel* v2 = getVoxel(x + i * tileNorm[0], y2, z + i * tileNorm[1]);
-			if (portabilityCheck(voxel, v2))
+			if (check(voxel, v2, dir))
 				return;
 		}
 		(*width)++;
 	}
 }
 
-void scanZ(Voxel* voxel, int x, int y, int z, int* width, ivec2 tile)
+static void scanZ(Voxel* voxel, int x, int y, int z, int* width, ivec2 tile, int dir,
+				  char (*check)(Voxel* a, Voxel* b, int dir))
 {
 	int maxTile = max(tile[0], tile[1]);
 	ivec2 tileNorm = {0, 0};
@@ -234,7 +180,7 @@ void scanZ(Voxel* voxel, int x, int y, int z, int* width, ivec2 tile)
 		for (int i = 0; i < maxTile; i++)
 		{
 			Voxel* v2 = getVoxel(x + i * tileNorm[0], y + i * tileNorm[1], z2);
-			if (portabilityCheck(voxel, v2))
+			if (check(voxel, v2, dir))
 				return;
 		}
 		(*width)++;
@@ -251,17 +197,17 @@ void checkSubVoxel(Item* item, vec3 pos, float xoff, float yoff, float zoff, Vox
 		if (genMissingVoxels)
 		{
 			if (xoff == 0 && !(voxel->faces & (1 << DIR_NEG_X)))
-				voxel->portalability[DIR_NEG_X] = 5;
+				voxel->portalability[DIR_NEG_X].portal = SIDE_GENVOXEL;
 			if (xoff == 1 && !(voxel->faces & (1 << DIR_POS_X)))
-				voxel->portalability[DIR_POS_X] = 5;
+				voxel->portalability[DIR_POS_X].portal = SIDE_GENVOXEL;
 			if (yoff == 0 && !(voxel->faces & (1 << DIR_NEG_Y)))
-				voxel->portalability[DIR_NEG_Y] = 5;
+				voxel->portalability[DIR_NEG_Y].portal = SIDE_GENVOXEL;
 			if (yoff == 1 && !(voxel->faces & (1 << DIR_POS_Y)))
-				voxel->portalability[DIR_POS_Y] = 5;
+				voxel->portalability[DIR_POS_Y].portal = SIDE_GENVOXEL;
 			if (zoff == 0 && !(voxel->faces & (1 << DIR_NEG_Z)))
-				voxel->portalability[DIR_NEG_Z] = 5;
+				voxel->portalability[DIR_NEG_Z].portal = SIDE_GENVOXEL;
 			if (zoff == 1 && !(voxel->faces & (1 << DIR_POS_Z)))
-				voxel->portalability[DIR_POS_Z] = 5;
+				voxel->portalability[DIR_POS_Z].portal = SIDE_GENVOXEL;
 		}
 		if (xoff == 0 && yoff == 0 && zoff == 0)
 			voxel->subVoxels |= (1 << SUBVOXEL_xyz);
@@ -393,10 +339,11 @@ void exportSubVoxels(int x, int y, int z, Voxel* voxel)
 	}
 }
 
-void exportVoxels()
+void generateFaces(char subVoxels)
 {
 	Item* items = getItemList();
 	int len = dynList_size(items);
+
 	for (int z = 0; z < MAP_SIZE; z++)
 	{
 		for (int y = 0; y < MAP_SIZE; y++)
@@ -405,7 +352,10 @@ void exportVoxels()
 			{
 				Voxel* voxel = getVoxel(x, y, z);
 				voxel->faces = 0;
-				voxel->subVoxels = 0;
+				for (int i = 0; i < 6; i++)
+					voxel->portalability[i].rendered = 0;
+				if (subVoxels)
+					voxel->subVoxels = 0;
 				if (!voxel->solid)
 					continue;
 
@@ -450,7 +400,8 @@ void exportVoxels()
 					if (!v2->solid)
 						voxel->faces |= (1 << DIR_NEG_Y);
 				}
-				if (voxel->faces)
+
+				if (voxel->faces && subVoxels)
 				{
 					vec3 pos = {x, y, z};
 					for (int i = 0; i < len; i++)
@@ -477,6 +428,236 @@ void exportVoxels()
 			}
 		}
 	}
+}
+
+static Brush* getIntersectingBrush(vec3 start, vec3 size, int dir)
+{
+	OBB a;
+	vec3 end;
+	if (dir == DIR_POS_X)
+		start[0] -= 0.05;
+	if (dir == DIR_NEG_X)
+		size[0] += 0.05;
+	if (dir == DIR_POS_Y)
+		start[1] -= 0.05;
+	if (dir == DIR_NEG_Y)
+		size[1] += 0.05;
+	if (dir == DIR_POS_Z)
+		start[2] -= 0.05;
+	if (dir == DIR_NEG_Z)
+		size[2] += 0.05;
+	end[0] = start[0] + size[0];
+	end[1] = start[1] + size[1];
+	end[2] = start[2] + size[2];
+	start[0] += 0.01;
+	start[1] += 0.01;
+	start[2] += 0.01;
+	end[0] -= 0.01;
+	end[1] -= 0.01;
+	end[2] -= 0.01;
+
+	genOBB(start, end, 0, 0, &a);
+
+	Brush* brushes = getBrushArray();
+	for (int i = 0; i < dynList_size(brushes); i++)
+	{
+		Brush* brush = &brushes[i];
+		OBB b;
+		genOBB(brush->bound1, brush->bound2, 0, 0, &b);
+
+		if (getCollision(&a, &b))
+			return brush;
+	}
+	return 0;
+}
+
+static void processFace(Voxel* voxel, int x, int y, int z, int dir)
+{
+	if (dir == DIR_POS_X || dir == DIR_NEG_X)
+	{
+		int height = 1;
+		ivec2 tile = {1, 0};
+		scanY(voxel, x, y, z, &height, tile, dir, portabilityCheck2);
+
+		int length = 1;
+		tile[0] = 0;
+		tile[1] = height;
+		scanZ(voxel, x, y, z, &length, tile, dir, portabilityCheck2);
+		for (int z2 = 0; z2 < length; z2++)
+		{
+			for (int y2 = 0; y2 < height; y2++)
+			{
+				getVoxel(x, y + y2, z + z2)->portalability[dir].rendered = 1;
+
+				vec3 verts[4];
+				vec3 size = {1, 1, 1};
+				vec3 start = {x, y + y2, z + z2};
+				ivec3* direction = &dirs[dir];
+				size[0] = (*direction)[0] * -0.01;
+				if (dir == DIR_POS_X)
+					start[0]++;
+
+				Brush* b = getIntersectingBrush(start, size, dir);
+				if (b == 0)
+				{
+					writeMessagef("voxel brush is null for %d, %d, %d side %d\n", x, y, z, dir);
+					return;
+				}
+
+				Tile* tile = &voxelConfig->tiles[voxel->portalability[dir].portal];
+
+				vec2 offset;
+
+				offset[1] = y2 / tile->tileHeight;
+				if (dir == DIR_NEG_X)
+					offset[0] = z2 / tile->tileWidth;
+				else
+					offset[0] = (tile->tileWidth - z2) / tile->tileWidth;
+
+				Side* side = &b->sides[dir];
+				if (side->material != tile->wallTexture)
+				{
+					side->material = tile->wallTexture;
+					side->texWidth = tile->textureWidth;
+					side->texHeight = tile->textureHeight;
+					side->uoff = offset[0] * tile->textureWidth;
+					side->voff = offset[1] * tile->textureHeight;
+					side->alignment = TEX_ALIGNMENT_BOTTOM_LEFT;
+				}
+			}
+		}
+	}
+
+	if (dir == DIR_POS_Z || dir == DIR_NEG_Z)
+	{
+		int height = 1;
+		ivec2 tile = {0, 1};
+		scanY(voxel, x, y, z, &height, tile, dir, portabilityCheck2);
+
+		int length = 1;
+		tile[0] = height;
+		tile[1] = 0;
+		scanX(voxel, x, y, z, &length, tile, dir, portabilityCheck2);
+		for (int x2 = 0; x2 < length; x2++)
+		{
+			for (int y2 = 0; y2 < height; y2++)
+			{
+				getVoxel(x + x2, y + y2, z)->portalability[dir].rendered = 1;
+
+				vec3 verts[4];
+				vec3 size = {1, 1, 1};
+				vec3 start = {x + x2, y + y2, z};
+				ivec3* direction = &dirs[dir];
+				size[2] = (*direction)[2] * -0.01;
+				if (dir == DIR_POS_Z)
+					start[2]++;
+
+				Brush* b = getIntersectingBrush(start, size, dir);
+				if (b == 0)
+				{
+					writeMessagef("voxel brush is null for %d, %d, %d side %d\n", x, y, z, dir);
+					return;
+				}
+
+				Tile* tile = &voxelConfig->tiles[voxel->portalability[dir].portal];
+
+				vec2 offset;
+
+				offset[1] = y2 / tile->tileHeight;
+
+				if (dir == DIR_POS_Z)
+					offset[0] = x2 / tile->tileWidth;
+				else
+					offset[0] = (tile->tileWidth - x2) / tile->tileWidth;
+
+				Side* side = &b->sides[dir];
+				if (side->material != tile->wallTexture)
+				{
+					side->material = tile->wallTexture;
+					side->texWidth = tile->textureWidth;
+					side->texHeight = tile->textureHeight;
+					side->uoff = offset[0] * tile->textureWidth;
+					side->voff = offset[1] * tile->textureHeight;
+					side->alignment = TEX_ALIGNMENT_BOTTOM_LEFT;
+					printf("%s: %.2f\n", side->material, side->voff);
+				}
+			}
+		}
+	}
+
+	if (dir == DIR_POS_Y || dir == DIR_NEG_Y)
+	{
+		int width = 1;
+		ivec2 tile = {1, 0};
+		scanX(voxel, x, y, z, &width, tile, dir, portabilityCheck2);
+
+		int length = 1;
+		tile[0] = width;
+		tile[1] = 0;
+		scanZ(voxel, x, y, z, &length, tile, dir, portabilityCheck2);
+		for (int z2 = 0; z2 < length; z2++)
+		{
+			for (int x2 = 0; x2 < width; x2++)
+			{
+				getVoxel(x + x2, y, z + z2)->portalability[dir].rendered = 1;
+
+				vec3 verts[4];
+				vec3 size = {1, 1, 1};
+				vec3 start = {x + x2, y, z + z2};
+				ivec3* direction = &dirs[dir];
+				size[1] = (*direction)[1] * -0.01;
+				if (dir == DIR_POS_Y)
+					start[1]++;
+
+				Tile* tile = &voxelConfig->tiles[voxel->portalability[dir].portal];
+
+				vec2 offset;
+
+				offset[1] = z2 / tile->tileHeight;
+
+				if (dir == DIR_NEG_Y)
+					offset[0] = x2 / tile->tileWidth;
+				else
+					offset[0] = (tile->tileWidth - x2) / tile->tileWidth;
+
+				Brush* b = getIntersectingBrush(start, size, dir);
+				if (b == 0)
+				{
+					writeMessagef("voxel brush is null for %d, %d, %d side %d\n", x, y, z, dir);
+					return;
+				}
+
+				const char* tex = 0;
+				if (dir == DIR_NEG_Y)
+					tex = tile->ceilingTexture;
+				else
+					tex = tile->floorTexture;
+				Side* side = &b->sides[dir];
+				if (side->material != tex)
+				{
+					side->material = tex;
+					side->texWidth = tile->textureWidth;
+					side->texHeight = tile->textureHeight;
+					side->uoff = offset[0] * tile->textureWidth;
+					side->voff = offset[1] * tile->textureHeight;
+					side->alignment = TEX_ALIGNMENT_BOTTOM_LEFT;
+				}
+			}
+		}
+	}
+}
+
+void exportVoxels()
+{
+	if(faces == 0)
+		faces = dynList_newR(0, 16, sizeof(Face));
+
+	dynList_resize((void**)&faces, 0);
+
+	Item* items = getItemList();
+	int len = dynList_size(items);
+
+	generateFaces(1);
 
 	for (int z = 0; z < MAP_SIZE; z++)
 	{
@@ -506,8 +687,8 @@ void exportVoxels()
 						if (subVoxels[SUBVOXEL_xyZ] || subVoxels[SUBVOXEL_XyZ] || subVoxels[SUBVOXEL_xYZ] ||
 							subVoxels[SUBVOXEL_XYZ])
 						{
-							v2->portalability[DIR_NEG_Z] = 4;
-							if (voxel->portalability[DIR_POS_Z] == 5 || v2->faces)
+							v2->portalability[DIR_NEG_Z].portal = SIDE_BACKSTAGE;
+							if (voxel->portalability[DIR_POS_Z].portal == SIDE_GENVOXEL || v2->faces)
 								v2->faces |= (1 << DIR_NEG_Z);
 						}
 					}
@@ -521,8 +702,8 @@ void exportVoxels()
 						if (subVoxels[SUBVOXEL_xyz] || subVoxels[SUBVOXEL_Xyz] || subVoxels[SUBVOXEL_xYz] ||
 							subVoxels[SUBVOXEL_XYz])
 						{
-							v2->portalability[DIR_POS_Z] = 4;
-							if (voxel->portalability[DIR_NEG_Z] == 5 || v2->faces)
+							v2->portalability[DIR_POS_Z].portal = SIDE_BACKSTAGE;
+							if (voxel->portalability[DIR_NEG_Z].portal == SIDE_GENVOXEL || v2->faces)
 								v2->faces |= (1 << DIR_POS_Z);
 						}
 					}
@@ -536,8 +717,8 @@ void exportVoxels()
 						if (subVoxels[SUBVOXEL_Xyz] || subVoxels[SUBVOXEL_XYz] || subVoxels[SUBVOXEL_XyZ] ||
 							subVoxels[SUBVOXEL_XYZ])
 						{
-							v2->portalability[DIR_NEG_X] = 4;
-							if (voxel->portalability[DIR_POS_X] == 5 || v2->faces)
+							v2->portalability[DIR_NEG_X].portal = SIDE_BACKSTAGE;
+							if (voxel->portalability[DIR_POS_X].portal == SIDE_GENVOXEL || v2->faces)
 								v2->faces |= (1 << DIR_NEG_X);
 						}
 					}
@@ -551,8 +732,8 @@ void exportVoxels()
 						if (subVoxels[SUBVOXEL_xyz] || subVoxels[SUBVOXEL_xYz] || subVoxels[SUBVOXEL_xyZ] ||
 							subVoxels[SUBVOXEL_xYZ])
 						{
-							v2->portalability[DIR_POS_X] = 4;
-							if (voxel->portalability[DIR_NEG_X] == 5 || v2->faces)
+							v2->portalability[DIR_POS_X].portal = SIDE_BACKSTAGE;
+							if (voxel->portalability[DIR_NEG_X].portal == SIDE_GENVOXEL || v2->faces)
 								v2->faces |= (1 << DIR_POS_X);
 						}
 					}
@@ -566,8 +747,8 @@ void exportVoxels()
 						if (subVoxels[SUBVOXEL_xYz] || subVoxels[SUBVOXEL_XYz] || subVoxels[SUBVOXEL_xYZ] ||
 							subVoxels[SUBVOXEL_XYZ])
 						{
-							v2->portalability[DIR_NEG_Y] = 4;
-							if (voxel->portalability[DIR_POS_Y] == 5 || v2->faces)
+							v2->portalability[DIR_NEG_Y].portal = SIDE_BACKSTAGE;
+							if (voxel->portalability[DIR_POS_Y].portal == SIDE_GENVOXEL || v2->faces)
 								v2->faces |= (1 << DIR_NEG_Y);
 						}
 					}
@@ -581,8 +762,8 @@ void exportVoxels()
 						if (subVoxels[SUBVOXEL_xyz] || subVoxels[SUBVOXEL_Xyz] || subVoxels[SUBVOXEL_xyZ] ||
 							subVoxels[SUBVOXEL_XyZ])
 						{
-							v2->portalability[DIR_POS_Y] = 4;
-							if (voxel->portalability[DIR_NEG_Y] == 5 || v2->faces)
+							v2->portalability[DIR_POS_Y].portal = SIDE_BACKSTAGE;
+							if (voxel->portalability[DIR_NEG_Y].portal == SIDE_GENVOXEL || v2->faces)
 								v2->faces |= (1 << DIR_POS_Y);
 						}
 					}
@@ -636,7 +817,7 @@ void exportVoxels()
 							if (x2 >= MAP_SIZE)
 								break;
 							Voxel* v2 = getVoxel(x2, y, z);
-							if (portabilityCheck(voxel, v2))
+							if (portabilityCheck(voxel, v2, 0))
 								break;
 							width++;
 						}
@@ -654,7 +835,7 @@ void exportVoxels()
 							if (y2 >= MAP_SIZE)
 								break;
 							Voxel* v2 = getVoxel(x, y2, z);
-							if (portabilityCheck(voxel, v2))
+							if (portabilityCheck(voxel, v2, 0))
 								break;
 							width++;
 						}
@@ -672,7 +853,7 @@ void exportVoxels()
 							if (z2 >= MAP_SIZE)
 								break;
 							Voxel* v2 = getVoxel(x, y, z2);
-							if (portabilityCheck(voxel, v2))
+							if (portabilityCheck(voxel, v2, 0))
 								break;
 							width++;
 						}
@@ -687,12 +868,12 @@ void exportVoxels()
 				{
 					int height = 1;
 					ivec2 tile = {1, 0};
-					scanY(voxel, x, y, z, &height, tile);
+					scanY(voxel, x, y, z, &height, tile, 0, portabilityCheck);
 
 					int length = 1;
 					tile[0] = 0;
 					tile[1] = height;
-					scanZ(voxel, x, y, z, &length, tile);
+					scanZ(voxel, x, y, z, &length, tile, 0, portabilityCheck);
 					for (int z2 = 0; z2 < length; z2++)
 					{
 						for (int y2 = 0; y2 < height; y2++)
@@ -707,12 +888,12 @@ void exportVoxels()
 				{
 					int width = 1;
 					ivec2 tile = {1, 0};
-					scanX(voxel, x, y, z, &width, tile);
+					scanX(voxel, x, y, z, &width, tile, 0, portabilityCheck);
 
 					int length = 1;
 					tile[0] = width;
 					tile[1] = 0;
-					scanZ(voxel, x, y, z, &length, tile);
+					scanZ(voxel, x, y, z, &length, tile, 0, portabilityCheck);
 					for (int z2 = 0; z2 < length; z2++)
 					{
 						for (int x2 = 0; x2 < width; x2++)
@@ -727,12 +908,12 @@ void exportVoxels()
 				{
 					int height = 1;
 					ivec2 tile = {0, 1};
-					scanY(voxel, x, y, z, &height, tile);
+					scanY(voxel, x, y, z, &height, tile, 0, portabilityCheck);
 
 					int length = 1;
 					tile[0] = height;
 					tile[1] = 0;
-					scanX(voxel, x, y, z, &length, tile);
+					scanX(voxel, x, y, z, &length, tile, 0, portabilityCheck);
 					for (int y2 = 0; y2 < height; y2++)
 					{
 						for (int x2 = 0; x2 < length; x2++)
@@ -745,6 +926,47 @@ void exportVoxels()
 			}
 		}
 	}
+
+	generateFaces(0);
+
+	for (int y = 0; y < MAP_SIZE; y++)
+	{
+		for (int z = 0; z < MAP_SIZE; z++)
+		{
+			for (int x = 0; x < MAP_SIZE; x++)
+			{
+				Voxel* voxel = getVoxel(x, y, z);
+				if (voxel->solid)
+				{
+					ivec3 pos = {x, y, z};
+
+					if (voxel->subVoxels)
+						continue;
+					if (voxel->faces == 0)
+						continue;
+
+					if (voxel->faces & (1 << DIR_POS_Z) && voxel->portalability[DIR_POS_Z].rendered == 0)
+						processFace(voxel, x, y, z, DIR_POS_Z);
+
+					if (voxel->faces & (1 << DIR_NEG_Z) && voxel->portalability[DIR_NEG_Z].rendered == 0)
+						processFace(voxel, x, y, z, DIR_NEG_Z);
+
+					if (voxel->faces & (1 << DIR_POS_X) && voxel->portalability[DIR_POS_X].rendered == 0)
+						processFace(voxel, x, y, z, DIR_POS_X);
+
+					if (voxel->faces & (1 << DIR_NEG_X) && voxel->portalability[DIR_NEG_X].rendered == 0)
+						processFace(voxel, x, y, z, DIR_NEG_X);
+
+					if (voxel->faces & (1 << DIR_POS_Y) && voxel->portalability[DIR_POS_Y].rendered == 0)
+						processFace(voxel, x, y, z, DIR_POS_Y);
+
+					if (voxel->faces & (1 << DIR_NEG_Y) && voxel->portalability[DIR_NEG_Y].rendered == 0)
+						processFace(voxel, x, y, z, DIR_NEG_Y);
+				}
+			}
+		}
+	}
+
 	mapReigonStart[0] = 9999;
 	mapReigonStart[1] = 9999;
 	mapReigonStart[2] = 9999;
@@ -768,10 +990,13 @@ void exportVoxels()
 					mapReigonEnd[1] = max(mapReigonEnd[1], y);
 					mapReigonEnd[2] = max(mapReigonEnd[2], z);
 				}
+
 				for (int d = 0; d < 6; d++)
 				{
-					if (v->portalability[d] > 3)
-						v->portalability[d] = 0;
+					if (v->portalability[d].portal == SIDE_BACKSTAGE)
+						v->portalability[d].portal = 0;
+					if (v->portalability[d].portal == SIDE_GENVOXEL)
+						v->portalability[d].portal = 0;
 				}
 			}
 		}

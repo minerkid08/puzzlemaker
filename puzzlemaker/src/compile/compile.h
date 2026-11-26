@@ -4,6 +4,7 @@ typedef struct
 {
 	const char* name;
 	const char* cmd;
+	int ignoreExitCode;
 } CompileStep;
 
 void startCompile();

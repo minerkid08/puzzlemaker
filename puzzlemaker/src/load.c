@@ -120,21 +120,21 @@ void load()
 			cJSON* portal = cJSON_GetObjectItem(voxel, "portal0");
 			if (cJSON_IsBool(portal))
 			{
-				v->portalability[0] = jsonGetBool(voxel, "portal0");
-				v->portalability[1] = jsonGetBool(voxel, "portal1");
-				v->portalability[2] = jsonGetBool(voxel, "portal2");
-				v->portalability[3] = jsonGetBool(voxel, "portal3");
-				v->portalability[4] = jsonGetBool(voxel, "portal4");
-				v->portalability[5] = jsonGetBool(voxel, "portal5");
+				v->portalability[0].portal = jsonGetBool(voxel, "portal0");
+				v->portalability[1].portal = jsonGetBool(voxel, "portal1");
+				v->portalability[2].portal = jsonGetBool(voxel, "portal2");
+				v->portalability[3].portal = jsonGetBool(voxel, "portal3");
+				v->portalability[4].portal = jsonGetBool(voxel, "portal4");
+				v->portalability[5].portal = jsonGetBool(voxel, "portal5");
 			}
 			else
 			{
-				v->portalability[0] = jsonGetInt(voxel, "portal0");
-				v->portalability[1] = jsonGetInt(voxel, "portal1");
-				v->portalability[2] = jsonGetInt(voxel, "portal2");
-				v->portalability[3] = jsonGetInt(voxel, "portal3");
-				v->portalability[4] = jsonGetInt(voxel, "portal4");
-				v->portalability[5] = jsonGetInt(voxel, "portal5");
+				v->portalability[0].portal = jsonGetInt(voxel, "portal0");
+				v->portalability[1].portal = jsonGetInt(voxel, "portal1");
+				v->portalability[2].portal = jsonGetInt(voxel, "portal2");
+				v->portalability[3].portal = jsonGetInt(voxel, "portal3");
+				v->portalability[4].portal = jsonGetInt(voxel, "portal4");
+				v->portalability[5].portal = jsonGetInt(voxel, "portal5");
 			}
 		}
 		else

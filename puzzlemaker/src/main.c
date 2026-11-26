@@ -74,6 +74,7 @@ extern float uiScale;
 const char* commandLine = 0;
 GLFWwindow* window;
 char running = 0;
+extern char compileRunning;
 
 float fps = 0;
 float fps2 = 0;
@@ -180,16 +181,19 @@ int main(int argc, const char** argv)
 		cameraMoveForward(moveForward * dt * moveSpeed);
 		cameraMoveRight(moveRight * dt * moveSpeed);
 
-		framebufferBind(&framebuffer);
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		if (!compileRunning)
+		{
+			framebufferBind(&framebuffer);
+			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-		updateLightBuffer();
-		drawVoxels();
-		renderAntlines();
-		drawItems();
-		renderAntlineHover();
-		endFrame();
-		framebufferUnbind(&framebuffer);
+			updateLightBuffer();
+			drawVoxels();
+			renderAntlines();
+			drawItems();
+			renderAntlineHover();
+			endFrame();
+			framebufferUnbind(&framebuffer);
+		}
 
 		uiNewFrame();
 

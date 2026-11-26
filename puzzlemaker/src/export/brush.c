@@ -14,22 +14,10 @@ static Brush* brushes;
 
 static int sideId = 0;
 
-#ifdef __linux__
 __attribute__((constructor)) static void brushInit()
-#else
-void brushInit()
-#endif
 {
 	brushes = dynList_newR(0, 128, sizeof(Brush));
 }
-
-#if defined(_MSC_VER)
-#pragma section(".CRT$XCU", read)
-
-__declspec(allocate(".CRT$XCU")) void (*brushInitPtr)(void) = brushInit;
-
-#pragma comment(linker, "/include:brushInitPtr")
-#endif
 
 Brush* getBrushArray()
 {
@@ -195,9 +183,9 @@ void exportBrush(FILE* file, Brush* brush)
 		vec3 vDir;
 
 		vec3 ref;
-		ref[0] = -side->verts[2][0];
-		ref[1] = -side->verts[2][1];
-		ref[2] = -side->verts[2][2];
+		ref[0] = side->verts[1][0];
+		ref[1] = side->verts[1][1];
+		ref[2] = side->verts[1][2];
 
 		uDir[0] = side->verts[3][0] - side->verts[2][0];
 		uDir[1] = side->verts[3][1] - side->verts[2][1];
@@ -255,17 +243,25 @@ void exportBrush(FILE* file, Brush* brush)
 			offLine[2] = intersect[2] - intersect2[2];
 			xoff = sqrtf(offLine[0] * offLine[0] + offLine[1] * offLine[1] + offLine[2] * offLine[2]);
 			xoff /= horizScale;
-			xoff = fmodf(xoff, side->texWidth);
-			offLine[0] = ref[0] - intersect2[0];
-			offLine[1] = ref[1] - intersect2[1];
-			offLine[2] = ref[2] - intersect2[2];
-			yoff = sqrtf(offLine[0] * offLine[0] + offLine[1] * offLine[1] + offLine[2] * offLine[2]);
+			offLine[0] = intersect2[0] - ref[0];
+			offLine[1] = intersect2[1] - ref[1];
+			offLine[2] = intersect2[2] - ref[2];
+			yoff = -sqrtf(offLine[0] * offLine[0] + offLine[1] * offLine[1] + offLine[2] * offLine[2]);
 			yoff /= vertScale;
+			printf("tex %s\n", side->material);
+			printf("yoff: %.2f\n", yoff);
+			xoff += side->uoff;
+			yoff += side->voff;
+			printf("yoff: %.2f\n", yoff);
+			xoff = fmodf(xoff, side->texWidth);
 			yoff = fmodf(yoff, side->texHeight);
+			printf("yoff: %.2f\n", yoff);
 		}
-		xoff += side->uoff;
-		yoff += side->voff;
-
+		else
+		{
+			xoff += side->uoff;
+			yoff += side->voff;
+		}
 		fprintf(file, "    \"uaxis\" \"[%.4f %.4f %.4f %.4f] %.4f\"\n", uDir[0], uDir[1], uDir[2], xoff, horizScale);
 		fprintf(file, "    \"vaxis\" \"[%.4f %.4f %.4f %.4f] %.4f\"\n", vDir[0], vDir[1], vDir[2], yoff, vertScale);
 

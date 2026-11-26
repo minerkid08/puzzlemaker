@@ -15,6 +15,7 @@ typedef struct
   unsigned int tex;
   float size;
 	float scale[2];
+	float offset[2];
   char alignment;
 } Texture;
 

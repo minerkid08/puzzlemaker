@@ -56,12 +56,12 @@ void initVoxels()
 			for (int x = horizStart; x < horizEnd; x++)
 			{
 				getVoxel(x, y, z)->solid = 0;
-				getVoxel(x, y, z)->portalability[0] = 0;
-				getVoxel(x, y, z)->portalability[1] = 0;
-				getVoxel(x, y, z)->portalability[2] = 0;
-				getVoxel(x, y, z)->portalability[3] = 0;
-				getVoxel(x, y, z)->portalability[4] = 0;
-				getVoxel(x, y, z)->portalability[5] = 0;
+				getVoxel(x, y, z)->portalability[0].portal = 0;
+				getVoxel(x, y, z)->portalability[1].portal = 0;
+				getVoxel(x, y, z)->portalability[2].portal = 0;
+				getVoxel(x, y, z)->portalability[3].portal = 0;
+				getVoxel(x, y, z)->portalability[4].portal = 0;
+				getVoxel(x, y, z)->portalability[5].portal = 0;
 			}
 		}
 	}

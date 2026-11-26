@@ -44,12 +44,12 @@ void save()
 
 				if (v->solid)
 				{
-					cJSON_AddNumberToObject(voxel, "portal0", v->portalability[0]);
-					cJSON_AddNumberToObject(voxel, "portal1", v->portalability[1]);
-					cJSON_AddNumberToObject(voxel, "portal2", v->portalability[2]);
-					cJSON_AddNumberToObject(voxel, "portal3", v->portalability[3]);
-					cJSON_AddNumberToObject(voxel, "portal4", v->portalability[4]);
-					cJSON_AddNumberToObject(voxel, "portal5", v->portalability[5]);
+					cJSON_AddNumberToObject(voxel, "portal0", v->portalability[0].portal);
+					cJSON_AddNumberToObject(voxel, "portal1", v->portalability[1].portal);
+					cJSON_AddNumberToObject(voxel, "portal2", v->portalability[2].portal);
+					cJSON_AddNumberToObject(voxel, "portal3", v->portalability[3].portal);
+					cJSON_AddNumberToObject(voxel, "portal4", v->portalability[4].portal);
+					cJSON_AddNumberToObject(voxel, "portal5", v->portalability[5].portal);
 				}
 			}
 		}

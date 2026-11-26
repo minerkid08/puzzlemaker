@@ -1,8 +1,8 @@
 #include "compileThread.h"
 #include "jsonUtils.h"
 #include "mapsettings.h"
+#include "utils.h"
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 
@@ -40,6 +40,19 @@ void processString(const char* str, char* out)
 		if (str[i + 1] == 'f')
 		{
 			int l = snprintf(ptr, out + 512 - ptr, "%s", mapSettings.name);
+			ptr += l;
+		}
+
+		if (str[i + 1] == 'd')
+		{
+			int l2 = 0;
+			for (int j = 0; j < strlen(mapSettings.name); j++)
+			{
+				if (mapSettings.name[j] == '/')
+					l2 = j;
+			}
+			int len = min(l2 + 1, out + 512 - ptr);
+			int l = snprintf(ptr, len, "%s", mapSettings.name);
 			ptr += l;
 		}
 

@@ -1,0 +1,32 @@
+{
+	"steps": [
+		{
+			"name": "mkdir",
+			"cmd": "%c\\mkdir sdk_content\\maps\\puzzlemakerMaps\\%d",
+			"ignoreExitCode": true
+		},
+		{
+			"name": "cp1",
+			"cmd": "%c\\cp.exe %c\\maps\\%f.vmf sdk_content\\maps\\puzzlemakerMaps"
+		},
+		{
+			"name": "vbsp",
+			"cmd": "%p\\%b\\vbsp.exe -game p2ce -leaktest sdk_content\\maps\\puzzlemakerMaps\\%f.vmf"
+		},
+		{
+			"name": "vvis",
+			"cmd": "%p\\%b\\vvis.exe -game p2ce sdk_content\\maps\\puzzlemakerMaps\\%f.vmf"
+		},
+		{
+			"name": "vrad",
+			"cmd": "%p\\%b\\vrad.exe -staticproppolys -staticproplightingold -ao -game p2ce sdk_content\\maps\\puzzlemakerMaps\\%f.vmf"
+		},
+		{
+			"name": "cp2",
+			"cmd": "%c\\cp.exe sdk_content\\maps\\puzzlemakerMaps\\%f.bsp p2ce\\maps"
+		}
+	],
+	"p2ce": "C:\\Program% Files% (x86)\\steam\\steamapps\\common\\Portal% 2% Community% Edition",
+  "maps": "sdk_content\\maps",
+	"bin": "bin\\win64"
+}

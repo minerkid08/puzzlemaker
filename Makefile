@@ -84,4 +84,8 @@ $(build):
 clean:
 	@rm -r $(build)
 
+release: $(build)/puzzlemaker.exe
+	@build puzzlemaker
+	@make -f release.mk --no-print-directory
+
 -include $(dFiles) $(luaDFiles) $(gladDFiles) $(cjsonDFiles) $(libDFiles)

@@ -1,0 +1,98 @@
+[Window][Debug##Default]
+Pos=60,60
+Size=400,400
+Collapsed=0
+
+[Window][Dear ImGui Demo]
+Pos=928,224
+Size=550,680
+Collapsed=0
+
+[Window][demo]
+Pos=1728,164
+Size=111,95
+Collapsed=0
+
+[Window][items]
+Pos=632,37
+Size=608,1478
+Collapsed=0
+DockId=0x00000002,0
+
+[Window][compile]
+Pos=48,107
+Size=1685,930
+Collapsed=0
+
+[Window][dockspace]
+Pos=0,0
+Size=1251,1526
+Collapsed=0
+
+[Window][Viewport]
+Pos=4,28
+Size=661,1494
+Collapsed=0
+DockId=0x00000001,0
+
+[Window][File Browser]
+Pos=249,117
+Size=695,601
+Collapsed=0
+
+[Window][Map Settings]
+Pos=189,149
+Size=662,633
+Collapsed=0
+
+[Window][Editor Settings]
+Pos=103,338
+Size=467,312
+Collapsed=0
+
+[Window][Item Editor]
+Pos=667,28
+Size=580,932
+Collapsed=0
+DockId=0x00000005,0
+
+[Window][Item List]
+Pos=667,962
+Size=580,560
+Collapsed=0
+DockId=0x00000006,0
+
+[Window][Item Debug]
+Pos=175,460
+Size=440,428
+Collapsed=0
+
+[Window][error]
+Pos=355,252
+Size=1030,417
+Collapsed=0
+
+[Window][Package Manager]
+Pos=155,157
+Size=545,601
+Collapsed=0
+
+[Window][P2CE Not Found]
+Pos=460,378
+Size=676,108
+Collapsed=0
+
+[Window][Load]
+Pos=829,496
+Size=297,93
+Collapsed=0
+
+[Docking][Data]
+DockSpace     ID=0x874F1D37 Window=0xCC1D6337 Pos=4,28 Size=1243,1494 Split=X Selected=0x7929EAE9
+  DockNode    ID=0x00000003 Parent=0x874F1D37 SizeRef=1049,1478 Split=X
+    DockNode  ID=0x00000001 Parent=0x00000003 SizeRef=1288,2038 CentralNode=1 Selected=0xC450F867
+    DockNode  ID=0x00000002 Parent=0x00000003 SizeRef=608,2038 Selected=0x7929EAE9
+  DockNode    ID=0x00000004 Parent=0x874F1D37 SizeRef=580,1478 Split=Y Selected=0x2DC954E1
+    DockNode  ID=0x00000005 Parent=0x00000004 SizeRef=533,922 Selected=0x2DC954E1
+    DockNode  ID=0x00000006 Parent=0x00000004 SizeRef=533,554 Selected=0x13FCCD86
+

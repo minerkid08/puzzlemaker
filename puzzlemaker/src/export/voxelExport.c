@@ -7,6 +7,7 @@
 #include "voxel/itemIntersection.h"
 #include "voxel/voxel.h"
 #include "voxel/voxelConfig.h"
+#include <string.h>
 
 #define SIDE_BACKSTAGE 0x7F
 #define SIDE_GENVOXEL 0x3F
@@ -483,48 +484,23 @@ static void processFace(Voxel* voxel, int x, int y, int z, int dir)
 		tile[0] = 0;
 		tile[1] = height;
 		scanZ(voxel, x, y, z, &length, tile, dir, portabilityCheck2);
+
+		int l = dynList_size(faces);
+		dynList_resize((void**)&faces, l + 1);
+		Face* face = &faces[l];
+
+		face->pos[0] = x;
+		face->pos[1] = y;
+		face->pos[2] = z;
+		face->size[0] = length;
+		face->size[1] = height;
+		face->tile = &voxelConfig->tiles[voxel->portalability[dir].portal];
+		face->dir = dir;
+
 		for (int z2 = 0; z2 < length; z2++)
 		{
 			for (int y2 = 0; y2 < height; y2++)
-			{
 				getVoxel(x, y + y2, z + z2)->portalability[dir].rendered = 1;
-
-				vec3 verts[4];
-				vec3 size = {1, 1, 1};
-				vec3 start = {x, y + y2, z + z2};
-				ivec3* direction = &dirs[dir];
-				size[0] = (*direction)[0] * -0.01;
-				if (dir == DIR_POS_X)
-					start[0]++;
-
-				Brush* b = getIntersectingBrush(start, size, dir);
-				if (b == 0)
-				{
-					writeMessagef("voxel brush is null for %d, %d, %d side %d\n", x, y, z, dir);
-					return;
-				}
-
-				Tile* tile = &voxelConfig->tiles[voxel->portalability[dir].portal];
-
-				vec2 offset;
-
-				offset[1] = y2 / tile->tileHeight;
-				if (dir == DIR_NEG_X)
-					offset[0] = z2 / tile->tileWidth;
-				else
-					offset[0] = (tile->tileWidth - z2) / tile->tileWidth;
-
-				Side* side = &b->sides[dir];
-				if (side->material != tile->wallTexture)
-				{
-					side->material = tile->wallTexture;
-					side->texWidth = tile->textureWidth;
-					side->texHeight = tile->textureHeight;
-					side->uoff = offset[0] * tile->textureWidth;
-					side->voff = offset[1] * tile->textureHeight;
-					side->alignment = TEX_ALIGNMENT_BOTTOM_LEFT;
-				}
-			}
 		}
 	}
 
@@ -538,50 +514,23 @@ static void processFace(Voxel* voxel, int x, int y, int z, int dir)
 		tile[0] = height;
 		tile[1] = 0;
 		scanX(voxel, x, y, z, &length, tile, dir, portabilityCheck2);
+
+		int l = dynList_size(faces);
+		dynList_resize((void**)&faces, l + 1);
+		Face* face = &faces[l];
+
+		face->pos[0] = x;
+		face->pos[1] = y;
+		face->pos[2] = z;
+		face->size[0] = length;
+		face->size[1] = height;
+		face->tile = &voxelConfig->tiles[voxel->portalability[dir].portal];
+		face->dir = dir;
+
 		for (int x2 = 0; x2 < length; x2++)
 		{
 			for (int y2 = 0; y2 < height; y2++)
-			{
 				getVoxel(x + x2, y + y2, z)->portalability[dir].rendered = 1;
-
-				vec3 verts[4];
-				vec3 size = {1, 1, 1};
-				vec3 start = {x + x2, y + y2, z};
-				ivec3* direction = &dirs[dir];
-				size[2] = (*direction)[2] * -0.01;
-				if (dir == DIR_POS_Z)
-					start[2]++;
-
-				Brush* b = getIntersectingBrush(start, size, dir);
-				if (b == 0)
-				{
-					writeMessagef("voxel brush is null for %d, %d, %d side %d\n", x, y, z, dir);
-					return;
-				}
-
-				Tile* tile = &voxelConfig->tiles[voxel->portalability[dir].portal];
-
-				vec2 offset;
-
-				offset[1] = y2 / tile->tileHeight;
-
-				if (dir == DIR_POS_Z)
-					offset[0] = x2 / tile->tileWidth;
-				else
-					offset[0] = (tile->tileWidth - x2) / tile->tileWidth;
-
-				Side* side = &b->sides[dir];
-				if (side->material != tile->wallTexture)
-				{
-					side->material = tile->wallTexture;
-					side->texWidth = tile->textureWidth;
-					side->texHeight = tile->textureHeight;
-					side->uoff = offset[0] * tile->textureWidth;
-					side->voff = offset[1] * tile->textureHeight;
-					side->alignment = TEX_ALIGNMENT_BOTTOM_LEFT;
-					printf("%s: %.2f\n", side->material, side->voff);
-				}
-			}
 		}
 	}
 
@@ -595,52 +544,230 @@ static void processFace(Voxel* voxel, int x, int y, int z, int dir)
 		tile[0] = width;
 		tile[1] = 0;
 		scanZ(voxel, x, y, z, &length, tile, dir, portabilityCheck2);
+
+		int l = dynList_size(faces);
+		dynList_resize((void**)&faces, l + 1);
+		Face* face = &faces[l];
+
+		face->pos[0] = x;
+		face->pos[1] = y;
+		face->pos[2] = z;
+		face->size[0] = width;
+		face->size[1] = length;
+		face->tile = &voxelConfig->tiles[voxel->portalability[dir].portal];
+		face->dir = dir;
+
 		for (int z2 = 0; z2 < length; z2++)
 		{
 			for (int x2 = 0; x2 < width; x2++)
-			{
 				getVoxel(x + x2, y, z + z2)->portalability[dir].rendered = 1;
+		}
+	}
+}
 
-				vec3 verts[4];
-				vec3 size = {1, 1, 1};
-				vec3 start = {x + x2, y, z + z2};
-				ivec3* direction = &dirs[dir];
-				size[1] = (*direction)[1] * -0.01;
-				if (dir == DIR_POS_Y)
-					start[1]++;
-
-				Tile* tile = &voxelConfig->tiles[voxel->portalability[dir].portal];
-
-				vec2 offset;
-
-				offset[1] = z2 / tile->tileHeight;
-
-				if (dir == DIR_NEG_Y)
-					offset[0] = x2 / tile->tileWidth;
-				else
-					offset[0] = (tile->tileWidth - x2) / tile->tileWidth;
-
-				Brush* b = getIntersectingBrush(start, size, dir);
-				if (b == 0)
+static void exportFaces()
+{
+	for (int i = 0; i < dynList_size(faces); i++)
+	{
+		Face* face = &faces[i];
+		int x = face->pos[0];
+		int y = face->pos[1];
+		int z = face->pos[2];
+		if (face->tile->wallTexture[strlen(face->tile->wallTexture) - 1] == 'D')
+			printf("new tile\n");
+		if (face->dir == DIR_POS_X || face->dir == DIR_NEG_X)
+		{
+			for (int z2 = 0; z2 < face->size[0]; z2++)
+			{
+				for (int y2 = 0; y2 < face->size[1]; y2++)
 				{
-					writeMessagef("voxel brush is null for %d, %d, %d side %d\n", x, y, z, dir);
-					return;
+					vec3 size = {1, 1, 1};
+					vec3 start = {x, y + y2, z + z2};
+					ivec3* direction = &dirs[face->dir];
+					size[0] = (*direction)[0] * -0.01;
+					if (face->dir == DIR_POS_X)
+						start[0]++;
+
+					Brush* b = getIntersectingBrush(start, size, face->dir);
+					if (b == 0)
+					{
+						writeMessagef("voxel brush is null for %d, %d, %d side %d\n", x, y, z, face->dir);
+						return;
+					}
+
+					vec2 offset;
+
+					offset[1] = y2 / face->tile->tileHeight;
+					offset[0] = z2 / face->tile->tileWidth;
+
+					Side* side = &b->sides[face->dir];
+					if (side->material != face->tile->wallTexture)
+					{
+						side->material = face->tile->wallTexture;
+						side->texWidth = face->tile->textureWidth;
+						side->texHeight = face->tile->textureHeight;
+						side->uoff = offset[0] * face->tile->textureWidth;
+						side->voff = -offset[1] * face->tile->textureHeight;
+						if (face->dir == DIR_NEG_X)
+							side->alignment = TEX_ALIGNMENT_BOTTOM_LEFT;
+						else
+						{
+							side->uoff = -offset[0] * face->tile->textureWidth;
+							side->alignment = TEX_ALIGNMENT_BOTTOM_RIGHT;
+						}
+
+						float sizey = b->bound2[1] - b->bound1[1];
+						float sizez = b->bound2[2] - b->bound1[2];
+						float size2y = face->size[1] - y2;
+						float size2z = face->size[0] - z2;
+
+						if (sizey > size2y)
+						{
+							Brush* b2 = exportBrushSplit(b, 1, size2y);
+							for (int i = 0; i < 6; i++)
+								b2->sides[i].material = voxelConfig->nodraw;
+						}
+
+						if (sizez > size2z)
+						{
+							Brush* b2 = exportBrushSplit(b, 2, size2z);
+							for (int i = 0; i < 6; i++)
+								b2->sides[i].material = voxelConfig->nodraw;
+						}
+					}
 				}
+			}
+		}
 
-				const char* tex = 0;
-				if (dir == DIR_NEG_Y)
-					tex = tile->ceilingTexture;
-				else
-					tex = tile->floorTexture;
-				Side* side = &b->sides[dir];
-				if (side->material != tex)
+		if (face->dir == DIR_POS_Z || face->dir == DIR_NEG_Z)
+		{
+			for (int x2 = 0; x2 < face->size[0]; x2++)
+			{
+				for (int y2 = 0; y2 < face->size[1]; y2++)
 				{
-					side->material = tex;
-					side->texWidth = tile->textureWidth;
-					side->texHeight = tile->textureHeight;
-					side->uoff = offset[0] * tile->textureWidth;
-					side->voff = offset[1] * tile->textureHeight;
-					side->alignment = TEX_ALIGNMENT_BOTTOM_LEFT;
+					vec3 size = {1, 1, 1};
+					vec3 start = {x + x2, y + y2, z};
+					ivec3* direction = &dirs[face->dir];
+					size[2] = (*direction)[2] * -0.01;
+					if (face->dir == DIR_POS_Z)
+						start[2]++;
+
+					Brush* b = getIntersectingBrush(start, size, face->dir);
+					if (b == 0)
+					{
+						writeMessagef("voxel brush is null for %d, %d, %d side %d\n", x, y, z, face->dir);
+						return;
+					}
+
+					vec2 offset;
+
+					offset[0] = x2 / face->tile->tileWidth;
+					offset[1] = y2 / face->tile->tileHeight;
+
+					Side* side = &b->sides[face->dir];
+					if (side->material != face->tile->wallTexture)
+					{
+						side->material = face->tile->wallTexture;
+						side->texWidth = face->tile->textureWidth;
+						side->texHeight = face->tile->textureHeight;
+						side->uoff = offset[0] * face->tile->textureWidth;
+						side->voff = offset[1] * face->tile->textureHeight;
+						if (face->dir == DIR_NEG_Z)
+							side->alignment = TEX_ALIGNMENT_BOTTOM_LEFT;
+						else
+						{
+							side->uoff = -offset[0] * face->tile->textureWidth;
+							side->alignment = TEX_ALIGNMENT_BOTTOM_RIGHT;
+						}
+
+						float sizey = b->bound2[1] - b->bound1[1];
+						float sizex = b->bound2[0] - b->bound1[0];
+						float size2y = face->size[1] - y2;
+						float size2x = face->size[0] - x2;
+
+						if (sizey > size2y)
+						{
+							Brush* b2 = exportBrushSplit(b, 1, size2y);
+							for (int i = 0; i < 6; i++)
+								b2->sides[i].material = voxelConfig->nodraw;
+						}
+
+						if (sizex > size2x)
+						{
+							Brush* b2 = exportBrushSplit(b, 0, size2x);
+							for (int i = 0; i < 6; i++)
+								b2->sides[i].material = voxelConfig->nodraw;
+						}
+					}
+				}
+			}
+		}
+
+		if (face->dir == DIR_POS_Y || face->dir == DIR_NEG_Y)
+		{
+			for (int z2 = 0; z2 < face->size[1]; z2++)
+			{
+				for (int x2 = 0; x2 < face->size[0]; x2++)
+				{
+					vec3 size = {1, 1, 1};
+					vec3 start = {x + x2, y, z + z2};
+					ivec3* direction = &dirs[face->dir];
+					size[1] = (*direction)[1] * -0.01;
+					if (face->dir == DIR_POS_Y)
+						start[1]++;
+
+					vec2 offset;
+
+					offset[0] = x2 / face->tile->tileWidth;
+					offset[1] = z2 / face->tile->tileHeight;
+
+					Brush* b = getIntersectingBrush(start, size, face->dir);
+					if (b == 0)
+					{
+						writeMessagef("voxel brush is null for %d, %d, %d side %d\n", x, y, z, face->dir);
+						return;
+					}
+
+					const char* tex = 0;
+					if (face->dir == DIR_NEG_Y)
+						tex = face->tile->ceilingTexture;
+					else
+						tex = face->tile->floorTexture;
+					Side* side = &b->sides[face->dir];
+					if (side->material != tex)
+					{
+						side->material = tex;
+						side->texWidth = face->tile->textureWidth;
+						side->texHeight = face->tile->textureHeight;
+						side->uoff = offset[0] * face->tile->textureWidth;
+						side->voff = offset[1] * face->tile->textureHeight;
+						if (face->dir == DIR_NEG_Y)
+							side->alignment = TEX_ALIGNMENT_BOTTOM_LEFT;
+						else
+						{
+							side->uoff = -offset[0] * face->tile->textureWidth;
+							side->alignment = TEX_ALIGNMENT_BOTTOM_RIGHT;
+						}
+
+						float sizez = b->bound2[1] - b->bound1[1];
+						float sizex = b->bound2[0] - b->bound1[0];
+						float size2z = face->size[1] - z2;
+						float size2x = face->size[0] - x2;
+
+						if (sizez > size2z)
+						{
+							Brush* b2 = exportBrushSplit(b, 2, size2z);
+							for (int i = 0; i < 6; i++)
+								b2->sides[i].material = voxelConfig->nodraw;
+						}
+
+						if (sizex > size2x)
+						{
+							Brush* b2 = exportBrushSplit(b, 0, size2x);
+							for (int i = 0; i < 6; i++)
+								b2->sides[i].material = voxelConfig->nodraw;
+						}
+					}
 				}
 			}
 		}
@@ -649,7 +776,7 @@ static void processFace(Voxel* voxel, int x, int y, int z, int dir)
 
 void exportVoxels()
 {
-	if(faces == 0)
+	if (faces == 0)
 		faces = dynList_newR(0, 16, sizeof(Face));
 
 	dynList_resize((void**)&faces, 0);
@@ -966,6 +1093,8 @@ void exportVoxels()
 			}
 		}
 	}
+
+	exportFaces();
 
 	mapReigonStart[0] = 9999;
 	mapReigonStart[1] = 9999;

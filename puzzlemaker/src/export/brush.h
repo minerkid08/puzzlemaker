@@ -34,5 +34,6 @@ typedef struct
 void exportStartBrushes();
 void exportEndBrushes(FILE* file);
 Brush* exportCreateBrush(vec3 start, vec3 end);
+Brush* exportBrushSplit(Brush* brush, int axis, float newSize);
 void exportBrush(FILE* file, Brush* brush);
 Brush* getBrushArray();

@@ -49,11 +49,6 @@ Brush* exportCreateBrush(vec3 start, vec3 end)
 	vec3 vertxYZ = {minx, maxy, maxz};
 	vec3 vertXYZ = {maxx, maxy, maxz};
 
-	vec2 uvxy = {0, 0};
-	vec2 uvXy = {1, 0};
-	vec2 uvxY = {0, 1};
-	vec2 uvXY = {1, 1};
-
 	int len = dynList_size(brushes);
 	dynList_resize((void**)&brushes, len + 1);
 	Brush* brush = &brushes[len];
@@ -130,15 +125,103 @@ Brush* exportCreateBrush(vec3 start, vec3 end)
 	return brush;
 }
 
-void planeIntersect(vec3 planePos, vec3 planeNormal, vec3 rayPos, vec3 rayDir, vec3 out)
+void updateBrushVerts(Brush* brush)
 {
-	vec3 norm = {-planeNormal[0], -planeNormal[1], -planeNormal[2]};
-	float d = glm_vec3_dot(planePos, norm);
-	float t = (-d + glm_vec3_dot(rayPos, planeNormal)) / glm_vec3_dot(rayDir, planeNormal);
-	glm_vec3_scale(rayDir, t, norm);
-	out[0] = norm[0] + rayPos[0];
-	out[1] = norm[1] + rayPos[1];
-	out[2] = norm[2] + rayPos[2];
+	float minx = min(brush->bound1[0], brush->bound2[0]);
+	float miny = min(brush->bound1[1], brush->bound2[1]);
+	float minz = min(brush->bound1[2], brush->bound2[2]);
+
+	float maxx = max(brush->bound1[0], brush->bound2[0]);
+	float maxy = max(brush->bound1[1], brush->bound2[1]);
+	float maxz = max(brush->bound1[2], brush->bound2[2]);
+
+	vec3 vertxyz = {minx, miny, minz};
+	vec3 vertXyz = {maxx, miny, minz};
+	vec3 vertxYz = {minx, maxy, minz};
+	vec3 vertXYz = {maxx, maxy, minz};
+	vec3 vertxyZ = {minx, miny, maxz};
+	vec3 vertXyZ = {maxx, miny, maxz};
+	vec3 vertxYZ = {minx, maxy, maxz};
+	vec3 vertXYZ = {maxx, maxy, maxz};
+
+	Side* side = &brush->sides[DIR_POS_X];
+	memcpy(side->verts[0], vertXyz, sizeof(vec3));
+	memcpy(side->verts[1], vertXyZ, sizeof(vec3));
+	memcpy(side->verts[2], vertXYZ, sizeof(vec3));
+	memcpy(side->verts[3], vertXYz, sizeof(vec3));
+
+	side = &brush->sides[DIR_NEG_X];
+	memcpy(side->verts[0], vertxyZ, sizeof(vec3));
+	memcpy(side->verts[1], vertxyz, sizeof(vec3));
+	memcpy(side->verts[2], vertxYz, sizeof(vec3));
+	memcpy(side->verts[3], vertxYZ, sizeof(vec3));
+
+	side = &brush->sides[DIR_POS_Y];
+	memcpy(side->verts[0], vertxYz, sizeof(vec3));
+	memcpy(side->verts[1], vertXYz, sizeof(vec3));
+	memcpy(side->verts[2], vertXYZ, sizeof(vec3));
+	memcpy(side->verts[3], vertxYZ, sizeof(vec3));
+
+	side = &brush->sides[DIR_NEG_Y];
+	memcpy(side->verts[0], vertXyz, sizeof(vec3));
+	memcpy(side->verts[1], vertxyz, sizeof(vec3));
+	memcpy(side->verts[2], vertxyZ, sizeof(vec3));
+	memcpy(side->verts[3], vertXyZ, sizeof(vec3));
+
+	side = &brush->sides[DIR_POS_Z];
+	memcpy(side->verts[0], vertXyZ, sizeof(vec3));
+	memcpy(side->verts[1], vertxyZ, sizeof(vec3));
+	memcpy(side->verts[2], vertxYZ, sizeof(vec3));
+	memcpy(side->verts[3], vertXYZ, sizeof(vec3));
+
+	side = &brush->sides[DIR_NEG_Z];
+	memcpy(side->verts[0], vertxyz, sizeof(vec3));
+	memcpy(side->verts[1], vertXyz, sizeof(vec3));
+	memcpy(side->verts[2], vertXYz, sizeof(vec3));
+	memcpy(side->verts[3], vertxYz, sizeof(vec3));
+}
+
+Brush* exportBrushSplit(Brush* brush, int axis, float newSize)
+{
+	float oldSize = brush->bound2[axis] - brush->bound1[axis];
+
+	printf("split: %.2f, %.2f\n", newSize, oldSize);
+
+	if (newSize >= oldSize)
+		return 0;
+
+	float start = brush->bound1[axis] + newSize;
+	float end = brush->bound2[axis];
+	brush->bound2[axis] = brush->bound1[axis] + newSize;
+	updateBrushVerts(brush);
+
+	vec3 startv;
+	vec3 endv;
+
+	glm_vec3_copy(brush->bound1, startv);
+	glm_vec3_copy(brush->bound2, endv);
+
+	startv[axis] = start;
+	endv[axis] = end;
+
+	return exportCreateBrush(startv, endv);
+}
+
+char planeIntersect(vec3 planePos, vec3 planeNormal, vec3 rayPos, vec3 rayDir, vec3 out)
+{
+	float d = glm_vec3_dot(rayDir, planeNormal);
+
+	if (fabs(d) < 1e-6)
+		return 0;
+
+	vec3 v;
+	glm_vec3_sub(planePos, rayPos, v);
+	float t = glm_vec3_dot(v, planeNormal) / d;
+
+	vec3 b;
+	glm_vec3_scale(rayDir, t, b);
+	glm_vec3_add(rayPos, b, out);
+	return 1;
 }
 
 void exportBrush(FILE* file, Brush* brush)
@@ -183,9 +266,18 @@ void exportBrush(FILE* file, Brush* brush)
 		vec3 vDir;
 
 		vec3 ref;
-		ref[0] = side->verts[1][0];
-		ref[1] = side->verts[1][1];
-		ref[2] = side->verts[1][2];
+		if (side->alignment == TEX_ALIGNMENT_FIT || side->alignment == TEX_ALIGNMENT_BOTTOM_LEFT)
+		{
+			ref[0] = side->verts[1][0];
+			ref[1] = side->verts[1][1];
+			ref[2] = side->verts[1][2];
+		}
+		if (side->alignment == TEX_ALIGNMENT_BOTTOM_RIGHT)
+		{
+			ref[0] = side->verts[0][0];
+			ref[1] = side->verts[0][1];
+			ref[2] = side->verts[0][2];
+		}
 
 		uDir[0] = side->verts[3][0] - side->verts[2][0];
 		uDir[1] = side->verts[3][1] - side->verts[2][1];
@@ -230,32 +322,66 @@ void exportBrush(FILE* file, Brush* brush)
 			vec3 zero = {0, 0, 0};
 			vec3 intersect;
 			planeIntersect(ref, normal, zero, normal, intersect);
-
-			normal[0] = -uDir[0];
-			normal[1] = -uDir[1];
-			normal[2] = -uDir[2];
+			if (side->material[strlen(side->material) - 1] == 'D')
+			{
+				printf("\nside %d\n", side->id);
+				printf("tex %s\n", side->material);
+				printf("offset: %.2f\n", side->uoff);
+				printf("texSize: %d\n", side->texWidth);
+				printf("xscale: %.2f\n", side->uScale);
+				vec3* v = &side->verts[0];
+				printf("v0: %.2f, %.2f, %.2f\n", (*v)[0], (*v)[1], (*v)[2]);
+				v = &side->verts[1];
+				printf("v1: %.2f, %.2f, %.2f\n", (*v)[0], (*v)[1], (*v)[2]);
+				v = &side->verts[2];
+				printf("v2: %.2f, %.2f, %.2f\n", (*v)[0], (*v)[1], (*v)[2]);
+				v = &side->verts[3];
+				printf("v3: %.2f, %.2f, %.2f\n", (*v)[0], (*v)[1], (*v)[2]);
+				printf("udir: %.2f, %.2f, %.2f\n", uDir[0], uDir[1], uDir[2]);
+				printf("vdir: %.2f, %.2f, %.2f\n", vDir[0], vDir[1], vDir[2]);
+				printf("ref: %.2f, %.2f, %.2f\n", ref[0], ref[1], ref[2]);
+				printf("intersect: %.2f, %.2f, %.2f\n", intersect[0], intersect[1], intersect[2]);
+			}
 
 			vec3 intersect2;
-			planeIntersect(ref, normal, intersect, uDir, intersect2);
+			planeIntersect(ref, uDir, intersect, uDir, intersect2);
+			if (side->material[strlen(side->material) - 1] == 'D')
+				printf("intersect2: %.2f, %.2f, %.2f\n", intersect2[0], intersect2[1], intersect2[2]);
 			vec3 offLine;
-			offLine[0] = intersect[0] - intersect2[0];
-			offLine[1] = intersect[1] - intersect2[1];
-			offLine[2] = intersect[2] - intersect2[2];
-			xoff = sqrtf(offLine[0] * offLine[0] + offLine[1] * offLine[1] + offLine[2] * offLine[2]);
+			offLine[0] = intersect2[0] - intersect[0];
+			offLine[1] = intersect2[1] - intersect[1];
+			offLine[2] = intersect2[2] - intersect[2];
+			if (side->material[strlen(side->material) - 1] == 'D')
+				printf("offline: %.2f, %.2f, %.2f\n", offLine[0], offLine[1], offLine[2]);
+			xoff = -sqrtf(offLine[0] * offLine[0] + offLine[1] * offLine[1] + offLine[2] * offLine[2]);
+			glm_normalize(offLine);
+			float d = glm_vec3_dot(offLine, uDir);
+			if (d < 0)
+				xoff = -xoff;
+			if (side->material[strlen(side->material) - 1] == 'D')
+				printf("xoff: %.2f\n", xoff);
 			xoff /= horizScale;
-			offLine[0] = intersect2[0] - ref[0];
-			offLine[1] = intersect2[1] - ref[1];
-			offLine[2] = intersect2[2] - ref[2];
-			yoff = -sqrtf(offLine[0] * offLine[0] + offLine[1] * offLine[1] + offLine[2] * offLine[2]);
+			offLine[0] = ref[0] - intersect2[0];
+			offLine[1] = ref[1] - intersect2[1];
+			offLine[2] = ref[2] - intersect2[2];
+			if (side->material[strlen(side->material) - 1] == 'D')
+				printf("offliney: %.2f, %.2f, %.2f\n", offLine[0], offLine[1], offLine[2]);
+			if (side->material[strlen(side->material) - 1] == 'D')
+				printf("d: %.2f\n", d);
+			yoff = sqrtf(offLine[0] * offLine[0] + offLine[1] * offLine[1] + offLine[2] * offLine[2]);
+			glm_normalize(offLine);
+			d = glm_vec3_dot(offLine, vDir);
+			if (d > 0)
+				yoff = -yoff;
 			yoff /= vertScale;
-			printf("tex %s\n", side->material);
-			printf("yoff: %.2f\n", yoff);
 			xoff += side->uoff;
 			yoff += side->voff;
-			printf("yoff: %.2f\n", yoff);
+			if (side->material[strlen(side->material) - 1] == 'D')
+				printf("xoff + offset: %.2f\n", xoff);
 			xoff = fmodf(xoff, side->texWidth);
 			yoff = fmodf(yoff, side->texHeight);
-			printf("yoff: %.2f\n", yoff);
+			if (side->material[strlen(side->material) - 1] == 'D')
+				printf("xoff %% texSize: %.2f\n", xoff);
 		}
 		else
 		{

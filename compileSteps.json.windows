@@ -2,7 +2,7 @@
 	"steps": [
 		{
 			"name": "mkdir",
-			"cmd": "%c\\mkdir sdk_content\\maps\\puzzlemakerMaps\\%d",
+			"cmd": "%c\\mkdir -p sdk_content\\maps\\puzzlemakerMaps\\%d",
 			"ignoreExitCode": true
 		},
 		{

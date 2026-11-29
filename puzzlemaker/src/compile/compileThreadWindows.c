@@ -183,6 +183,17 @@ void startCompileThread()
 	if (GetFileAttributesA(p2ce) == INVALID_FILE_ATTRIBUTES)
 		compileStatus.compileActive = 0;
 
+	int i = 0;
+	j = 0;
+	for (int i = 0; i < strlen(compileStatus.curPath); i++)
+	{
+		char c = compileStatus.curPath[i];
+		if (c == ' ')
+			compileStatus.curPathProc[j++] = '%';
+		compileStatus.curPathProc[j++] = c;
+	}
+	compileStatus.curPathProc[j] = 0;
+
 	free(p2ce);
 
 	event = CreateEvent(0, 1, 0, 0);

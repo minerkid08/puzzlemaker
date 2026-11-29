@@ -228,6 +228,8 @@ void jsonGetTex(const cJSON* json, const char* name, Texture* out)
 	out->size = 512;
 	out->scale[0] = 1;
 	out->scale[1] = 1;
+	out->offset[0] = 0;
+	out->offset[1] = 0;
 	if (tex == 0)
 		errorf("unknown key '%s'", name);
 	if (cJSON_IsString(tex))
@@ -260,6 +262,8 @@ void jsonGetEditorTex(const cJSON* json, const char* name, Texture* out, char* f
 	cJSON* tex = cJSON_GetObjectItem(json, name);
 	out->scale[0] = 1;
 	out->scale[1] = 1;
+	out->offset[0] = 0;
+	out->offset[1] = 0;
 	out->alignment = TEX_ALIGNMENT_FIT;
 	out->size = 1;
 	if (tex == 0)

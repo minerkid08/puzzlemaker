@@ -70,7 +70,7 @@ void processString(const char* str, char* out)
 
 		if (str[i + 1] == 'c')
 		{
-			int l = snprintf(ptr, out + 512 - ptr, "%s", compileStatus.curPath);
+			int l = snprintf(ptr, out + 512 - ptr, "%s", compileStatus.curPathProc);
 			ptr += l;
 		}
 		i++;

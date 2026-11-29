@@ -49,7 +49,7 @@ void renderKeybinds()
 	bind("2", "push");
 	bind("3", "pull");
 	bind("r", "toggle portalibility");
-	bind("z", "toggle texture (64 unit texture and 32 unit texture)");
+	bind("z", "cycle variants");
 
 	igSeparatorText("Items and Antlines");
 	bind("c", "open item selection menu");

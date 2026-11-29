@@ -9,11 +9,7 @@
 
 static ItemCallbacks callbacks;
 
-#ifdef __linux__
 __attribute__((constructor)) static void overlayItemProcInit()
-#else
-void overlayItemProcInit()
-#endif
 {
 	callbacks.init = overlayItemInit;
 	callbacks.exportItem = overlayItemExport;
@@ -22,14 +18,6 @@ void overlayItemProcInit()
 	callbacks.save = overlayItemSave;
 	callbacks.load = overlayItemLoad;
 }
-
-#if defined(_MSC_VER)
-#pragma section(".CRT$XCU", read)
-
-__declspec(allocate(".CRT$XCU")) void (*overlayItemProcInitPtr)(void) = overlayItemProcInit;
-
-#pragma comment(linker, "/include:overlayItemProcInitPtr")
-#endif
 
 void* loadOverlayItemDef(cJSON* item, ItemDefinition* itemDef)
 {

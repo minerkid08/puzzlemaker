@@ -485,6 +485,8 @@ void mouseCallback(GLFWwindow* window, int button, int action, int mods)
 	}
 }
 
+extern char hideContextMenu;
+
 void mouseMoveCallback(GLFWwindow* window, double x, double y)
 {
 	if (!viewportHovered)
@@ -496,6 +498,8 @@ void mouseMoveCallback(GLFWwindow* window, double x, double y)
 
 	double dx = 0;
 	double dy = 0;
+	if (mouseMode == MODE_ORBIT || mouseMode == MODE_PAN || mouseMode == MODE_SELECT)
+		hideContextMenu = 1;
 	if (editorSettings.lockMouseOnPan)
 	{
 		dx = width / 2.0f - x2;

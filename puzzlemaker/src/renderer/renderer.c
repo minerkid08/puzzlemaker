@@ -377,7 +377,7 @@ void configVerts(Texture* texture)
 	glm_vec3_copy(norm, verts[2].normal);
 	glm_vec3_copy(norm, verts[3].normal);
 
-	if(texture == 0)
+	if (texture == 0)
 		return;
 	if (texture->alignment != TEX_ALIGNMENT_FIT)
 	{
@@ -513,6 +513,7 @@ void drawRectTileInv(vec3* positions, float uStart, float uEnd, float vStart, fl
 		verts[i].tint[3] = 1;
 		verts[i].mat = tex;
 	}
+
 	glm_mat4_mulv3(transform, positions[0], 1, verts[1].pos);
 	glm_mat4_mulv3(transform, positions[1], 1, verts[0].pos);
 	glm_mat4_mulv3(transform, positions[2], 1, verts[3].pos);
@@ -520,14 +521,14 @@ void drawRectTileInv(vec3* positions, float uStart, float uEnd, float vStart, fl
 
 	configVerts(0);
 
-	verts[2].uv[0] = uEnd;
-	verts[2].uv[1] = vStart;
+	verts[0].uv[0] = uEnd;
+	verts[0].uv[1] = vStart;
 	verts[1].uv[0] = uStart;
 	verts[1].uv[1] = vStart;
 	verts[3].uv[0] = uEnd;
 	verts[3].uv[1] = vEnd;
-	verts[0].uv[0] = uStart;
-	verts[0].uv[1] = vEnd;
+	verts[2].uv[0] = uStart;
+	verts[2].uv[1] = vEnd;
 
 	verts += 4;
 

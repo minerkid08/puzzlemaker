@@ -1,8 +1,12 @@
 #include "camera.h"
+#include "grab.h"
 #include "mapsettings.h"
 #include "renderer/framebuffer.h"
 #include "renderer/texture.h"
+#include "selection.h"
 #include "ui/fileBrowser.h"
+#include "voxel/voxelModification.h"
+#include <math.h>
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
 #define CIMGUI_USE_OPENGL3
 #define CIMGUI_USE_GLFW
@@ -22,6 +26,7 @@ char queueCompile = 0;
 extern char lighting;
 extern char wireframe;
 ImVec2 zero;
+extern GLFWwindow* window;
 
 unsigned int iconTexture = 0;
 
@@ -117,6 +122,16 @@ extern unsigned int mouseOffsetY;
 extern int width;
 extern int height;
 
+#define MODE_NONE 0
+#define MODE_ORBIT 1
+#define MODE_PAN 2
+#define MODE_SELECT 3
+#define MODE_GRAB 4
+#define MODE_ROTATE 5
+
+extern int mouseMode;
+char hideContextMenu;
+
 void uiViewport(FrameBuffer* framebuffer)
 {
 	igBegin("Viewport", 0, 0);
@@ -149,6 +164,83 @@ void uiViewport(FrameBuffer* framebuffer)
 
 	if (drawImage)
 		igImage(*ref, viewportPanelSize, a, b);
+
+	if (igBeginPopupContextWindow("context", 0))
+	{
+		if (hideContextMenu)
+		{
+			hideContextMenu = 0;
+			igCloseCurrentPopup();
+		}
+		if (selection.type == SELECTION_NONE)
+		{
+			igCloseCurrentPopup();
+			goto contextEnd;
+		}
+
+		if (selection.type == SELECTION_ITEM || selection.type == SELECTION_ANTLINE)
+		{
+			if (igMenuItem_Bool("Grab", 0, 0, 1))
+				mouseMode = MODE_GRAB;
+			igSameLine(0, -1);
+			igTextDisabled("(g)");
+			if (igMenuItem_Bool("Grab Rotate", 0, 0, 1))
+			{
+				mouseMode = MODE_ROTATE;
+				double x;
+				double y;
+				glfwGetCursorPos(window, &x, &y);
+				x = floor(x) - mouseOffsetX;
+				startRotate(x);
+			}
+			igSameLine(0, -1);
+			igTextDisabled("(f)");
+			if (igMenuItem_Bool("Rotate 90", 0, 0, 1))
+				rotateSelection(90);
+			igSameLine(0, -1);
+			igTextDisabled("(q)");
+			if (igMenuItem_Bool("Rotate -90", 0, 0, 1))
+				rotateSelection(-90);
+			igSameLine(0, -1);
+			igTextDisabled("(e)");
+			if (selection.type == SELECTION_ANTLINE)
+			{
+				if (igMenuItem_Bool("Extend", 0, 0, 1))
+					rotateSelection(-90);
+				igSameLine(0, -1);
+				igTextDisabled("(2)");
+				if (igMenuItem_Bool("Retract", 0, 0, 1))
+					rotateSelection(-90);
+				igSameLine(0, -1);
+				igTextDisabled("(3)");
+			}
+			goto contextEnd;
+		}
+
+		if (selection.type == SELECTION_VOXEL)
+		{
+			if (igMenuItem_Bool("Push", 0, 0, 1))
+				voxelPush();
+			igSameLine(0, -1);
+			igTextDisabled("(2)");
+			if (igMenuItem_Bool("Pop", 0, 0, 1))
+				voxelPull();
+			igSameLine(0, -1);
+			igTextDisabled("(3)");
+			if (igMenuItem_Bool("Toggle Portal", 0, 0, 1))
+				voxelTogglePortal();
+			igSameLine(0, -1);
+			igTextDisabled("(r)");
+			if (igMenuItem_Bool("Next Variant", 0, 0, 1))
+				voxelTogglePortal();
+			igSameLine(0, -1);
+			igTextDisabled("(z)");
+		}
+
+	contextEnd:
+		igEndPopup();
+	}
+
 	igEnd();
 }
 

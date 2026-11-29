@@ -7,7 +7,7 @@
 		},
 		{
 			"name": "cp1",
-			"cmd": "cp %c/maps/%f.vmf sdk_content/maps/puzzlemakerMaps"
+			"cmd": "cp %c/maps/%f.vmf sdk_content/maps/puzzlemakerMaps/%f.vmf"
 		},
 		{
 			"name": "vbsp",

@@ -7,7 +7,7 @@
 		},
 		{
 			"name": "cp1",
-			"cmd": "%c\\cp.exe %c\\maps\\%f.vmf sdk_content\\maps\\puzzlemakerMaps"
+			"cmd": "%c\\cp.exe %c\\maps\\%f.vmf sdk_content\\maps\\puzzlemakerMaps\\%f.vmf"
 		},
 		{
 			"name": "vbsp",

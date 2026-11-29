@@ -30,6 +30,8 @@ int runCmd(char* cmd, int ignoreExitCode)
 {
 	processString(cmd, buf);
 
+	printf("%s\n", buf);
+
 	int stdoutPipe[2];
 	if (pipe(stdoutPipe) == -1)
 		perror("pipe");
@@ -179,10 +181,21 @@ void startCompileThread()
 	compileStatus.compileActive = 1;
 
 	getcwd(compileStatus.curPath, 512);
-
 	struct stat s;
 	if (stat(p2ce, &s))
 		compileStatus.compileActive = 0;
+
+	int i = 0;
+	j = 0;
+	for (int i = 0; i < strlen(compileStatus.curPath); i++)
+	{
+		char c = compileStatus.curPath[i];
+		if (c == ' ')
+			compileStatus.curPathProc[j++] = '%';
+		compileStatus.curPathProc[j++] = c;
+	}
+	compileStatus.curPathProc[j] = 0;
+
 	free(p2ce);
 	pipe(pipefd);
 	pthread_create(&thread, 0, compileThread, 0);

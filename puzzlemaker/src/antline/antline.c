@@ -17,22 +17,10 @@
 Antline* antlines;
 AntlineConfig* antlineConfig;
 
-#ifdef __linux__
 __attribute__((constructor)) static void antlineInit()
-#else
-void antlineInit()
-#endif
 {
 	antlines = dynList_newR(0, 8, sizeof(Antline));
 }
-
-#if defined(_MSC_VER)
-#pragma section(".CRT$XCU", read)
-
-__declspec(allocate(".CRT$XCU")) void (*antlineInitPtr)(void) = antlineInit;
-
-#pragma comment(linker, "/include:antlineInitPtr")
-#endif
 
 Antline* addAntline()
 {
@@ -148,7 +136,7 @@ static void drawAntline(Antline* antline)
 			tex = antlineConfig->editorCheckActiveTex;
 		else
 			tex = antlineConfig->editorCheckTex;
-		vec3 start = {-antlineConfig->editorCheckSize, -antlineConfig->editorCheckSize, 0.05};
+		vec3 start = {-antlineConfig->editorCheckSize, -antlineConfig->editorCheckSize, 0.01};
 		vec2 size = {antlineConfig->editorCheckSize * 2, antlineConfig->editorCheckSize * 2};
 
 		vec3 verts[4];

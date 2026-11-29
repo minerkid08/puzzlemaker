@@ -21,35 +21,33 @@ windowsImages := $(patsubst images/%, build/windows/puzzlemaker/images/%, $(imag
 all: build/puzzlemaker-windows.zip build/puzzlemaker-linux.zip
 
 build/base.zip: $(baseFiles)
-	mkdir -p build
-	cd packages/base && zip -r base.zip *
-	mv packages/base/base.zip build
+	@mkdir -p $(@D)
+	@cd packages/base && zip -r base.zip *
+	@mv packages/base/base.zip build
 
 build/logic.zip: $(logicFiles)
-	mkdir -p build
-	cd packages/logic && zip -r logic.zip *
-	mv packages/logic/logic.zip build
+	@mkdir -p $(@D)
+	@cd packages/logic && zip -r logic.zip *
+	@mv packages/logic/logic.zip build
 
 build/linux/puzzlemaker/shaders/%: shaders/%
-	cp $< $@
+	@mkdir -p $(@D)
+	@cp $< $@
 build/linux/puzzlemaker/docs/%: docs/%
-	cp $< $@
+	@mkdir -p $(@D)
+	@cp $< $@
 build/linux/puzzlemaker/images/%: images/%
-	cp $< $@
+	@mkdir -p $(@D)
+	@cp $< $@
 build/linux/puzzlemaker/editorThemes/%: editorThemes/%
-	cp $< $@
+	@mkdir -p $(@D)
+	@cp $< $@
 build/linux/puzzlemaker/maps/samples/%: maps/samples/%
-	cp $< $@
+	@mkdir -p $(@D)
+	@cp $< $@
 
-build/linux: build/base.zip build/logic.zip
+build/puzzlemaker-linux.zip: $(linuxShaders) compileSteps.json.linux imgui.ini.template puzzlemaker/bin/puzzlemaker LexendDeca.ttf $(linuxEditorThemes) $(linuxDocs) $(linuxImages) $(linuxSamples) README.md icons.png build/base.zip build/logic.zip
 	mkdir -p build/linux/puzzlemaker/packages
-	mkdir -p build/linux/puzzlemaker/shaders
-	mkdir -p build/linux/puzzlemaker/maps/samples
-	mkdir -p build/linux/puzzlemaker/editorThemes
-	mkdir -p build/linux/puzzlemaker/docs
-	mkdir -p build/linux/puzzlemaker/images
-
-build/puzzlemaker-linux.zip: build/linux $(linuxShaders) compileSteps.json.linux imgui.ini.template puzzlemaker/bin/puzzlemaker LexendDeca.ttf $(linuxEditorThemes) $(linuxDocs) $(linuxImages) $(linuxSamples) README.md icons.png
 	cp build/base.zip build/linux/puzzlemaker/packages/base.zip
 	cp build/logic.zip build/linux/puzzlemaker/packages/logic.zip
 	cp compileSteps.json.linux build/linux/puzzlemaker/compileSteps.json
@@ -61,25 +59,23 @@ build/puzzlemaker-linux.zip: build/linux $(linuxShaders) compileSteps.json.linux
 	cd build/linux && zip -r ../puzzlemaker-linux.zip *
 
 build/windows/puzzlemaker/shaders/%: shaders/%
-	cp $< $@
+	@mkdir -p $(@D)
+	@cp $< $@
 build/windows/puzzlemaker/docs/%: docs/%
-	cp $< $@
+	@mkdir -p $(@D)
+	@cp $< $@
 build/windows/puzzlemaker/images/%: images/%
-	cp $< $@
+	@mkdir -p $(@D)
+	@cp $< $@
 build/windows/puzzlemaker/editorThemes/%: editorThemes/%
-	cp $< $@
+	@mkdir -p $(@D)
+	@cp $< $@
 build/windows/puzzlemaker/maps/samples/%: maps/samples/%
-	cp $< $@
+	@mkdir -p $(@D)
+	@cp $< $@
 
-build/windows: build/base.zip build/logic.zip
+build/puzzlemaker-windows.zip: $(windowsShaders) compileSteps.json.windows imgui.ini.template LexendDeca.ttf $(windowsEditorThemes) $(windowsDocs) $(windowsImages) $(windowsSamples) README.md icons.png build/puzzlemaker.exe build/puzzlemaker.pdb busybox.exe mkdir.exe cp.exe glfw3.dll libz.dll libzip.dll build/base.zip build/logic.zip
 	mkdir -p build/windows/puzzlemaker/packages
-	mkdir -p build/windows/puzzlemaker/shaders
-	mkdir -p build/windows/puzzlemaker/maps/samples
-	mkdir -p build/windows/puzzlemaker/editorThemes
-	mkdir -p build/windows/puzzlemaker/docs
-	mkdir -p build/windows/puzzlemaker/images
-
-build/puzzlemaker-windows.zip: build/windows $(windowsShaders) compileSteps.json.windows imgui.ini.template LexendDeca.ttf $(windowsEditorThemes) $(windowsDocs) $(windowsImages) $(windowsSamples) README.md icons.png build/puzzlemaker.exe build/puzzlemaker.pdb busybox.exe mkdir.exe cp.exe glfw3.dll libz.dll libzip.dll
 	cp build/base.zip build/windows/puzzlemaker/packages/base.zip
 	cp build/logic.zip build/windows/puzzlemaker/packages/logic.zip
 	cp compileSteps.json.windows build/windows/puzzlemaker/compileSteps.json

@@ -10,6 +10,7 @@ typedef struct
 	const char* bin;
 	const char* maps;
 	char curPath[512];
+	char curPathProc[512];
 	char buf[256];
   char workingDir[512];
 	char failed;

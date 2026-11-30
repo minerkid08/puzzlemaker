@@ -3,7 +3,7 @@ versioninfo
 	"editorextension" "strata"
 	"editorversion" "400"
 	"editorbuild" "10903"
-	"mapversion" "16"
+	"mapversion" "19"
 	"formatversion" "100"
 	"prefab" "0"
 }
@@ -23,25 +23,25 @@ viewsettings
 		v0
 		{
 			"3d" "1"
-			"position" "(154.329 239.933 54.7804)"
-			"angle" "[35.82 -108.99 0]"
+			"position" "(23.8984 24.7709 24.3258)"
+			"angle" "[46.8 173.61 0]"
 		}
 		v1
 		{
 			"3d" "0"
-			"position" "(-0.680646 126.529 65536)"
+			"position" "(-3.67349 125.93 65536)"
 			"zoom" "102.547"
 		}
 		v2
 		{
 			"3d" "0"
-			"position" "(128 512 192)"
+			"position" "(0 512 192)"
 			"zoom" "0.25"
 		}
 		v3
 		{
 			"3d" "0"
-			"position" "(128 512 192)"
+			"position" "(128 0 192)"
 			"zoom" "0.25"
 		}
 	}
@@ -49,7 +49,7 @@ viewsettings
 world
 {
 	"id" "1"
-	"mapversion" "16"
+	"mapversion" "19"
 	"classname" "worldspawn"
 	"detailmaterial" "detail/detailsprites"
 	"detailvbsp" "detail.vbsp"
@@ -72,7 +72,7 @@ world
 				"point" "2 0 -128 -63"
 				"point" "3 -255 -128 -63"
 			}
-			"material" "TILE/OBSERVATION_TILEFLOOR001A"
+			"material" "TILE/OBSERVATION_TILEFLOOR003A"
 			"uaxis" "[1 0 0 0] 0.25"
 			"vaxis" "[0 -1 0 0] 0.25"
 			"rotation" "0"
@@ -694,7 +694,7 @@ entity
 	"skin" "0"
 	"solid" "6"
 	"uniformscale" "1"
-	"origin" "-8 0 0"
+	"origin" "-3 0 0"
 	editor
 	{
 		"color" "255 255 0"
@@ -890,21 +890,28 @@ entity
 entity
 {
 	"id" "202"
-	"classname" "prop_static"
+	"classname" "prop_physics"
+	"allowfunnel" "1"
+	"AllowSilentDissolve" "1"
 	"angles" "0 90 0"
 	"fademindist" "-1"
 	"fadescale" "1"
+	"glowcolor" "255 255 255"
+	"glowdist" "1024"
+	"inertiascale" "1.0"
 	"model" "models/props/lab_chair/lab_chair.mdl"
+	"physdamagescale" "0.1"
 	"renderamt" "255"
 	"rendercolor" "255 255 255"
 	"scale" "1 1 1"
 	"skin" "0"
 	"solid" "6"
+	"spawnflags" "256"
 	"uniformscale" "1"
 	"origin" "-192 48 -39"
 	editor
 	{
-		"color" "255 255 0"
+		"color" "220 30 220"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[0 4000]"
@@ -913,21 +920,28 @@ entity
 entity
 {
 	"id" "237"
-	"classname" "prop_static"
+	"classname" "prop_physics"
+	"allowfunnel" "1"
+	"AllowSilentDissolve" "1"
 	"angles" "0 90 0"
 	"fademindist" "-1"
 	"fadescale" "1"
+	"glowcolor" "255 255 255"
+	"glowdist" "1024"
+	"inertiascale" "1.0"
 	"model" "models/props/lab_chair/lab_chair.mdl"
+	"physdamagescale" "0.1"
 	"renderamt" "255"
 	"rendercolor" "255 255 255"
 	"scale" "1 1 1"
 	"skin" "0"
 	"solid" "6"
+	"spawnflags" "256"
 	"uniformscale" "1"
 	"origin" "-148 48 -39"
 	editor
 	{
-		"color" "255 255 0"
+		"color" "220 30 220"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[0 4000]"
@@ -936,21 +950,28 @@ entity
 entity
 {
 	"id" "241"
-	"classname" "prop_static"
+	"classname" "prop_physics"
+	"allowfunnel" "1"
+	"AllowSilentDissolve" "1"
 	"angles" "0 90 0"
 	"fademindist" "-1"
 	"fadescale" "1"
+	"glowcolor" "255 255 255"
+	"glowdist" "1024"
+	"inertiascale" "1.0"
 	"model" "models/props/lab_chair/lab_chair.mdl"
+	"physdamagescale" "0.1"
 	"renderamt" "255"
 	"rendercolor" "255 255 255"
 	"scale" "1 1 1"
 	"skin" "0"
 	"solid" "6"
+	"spawnflags" "256"
 	"uniformscale" "1"
 	"origin" "-104 48 -39"
 	editor
 	{
-		"color" "255 255 0"
+		"color" "220 30 220"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[0 4000]"
@@ -959,21 +980,28 @@ entity
 entity
 {
 	"id" "245"
-	"classname" "prop_static"
+	"classname" "prop_physics"
+	"allowfunnel" "1"
+	"AllowSilentDissolve" "1"
 	"angles" "0 315 0"
 	"fademindist" "-1"
 	"fadescale" "1"
+	"glowcolor" "255 255 255"
+	"glowdist" "1024"
+	"inertiascale" "1.0"
 	"model" "models/props/lab_chair/lab_chair.mdl"
+	"physdamagescale" "0.1"
 	"renderamt" "255"
 	"rendercolor" "255 255 255"
 	"scale" "1 1 1"
 	"skin" "0"
 	"solid" "6"
+	"spawnflags" "256"
 	"uniformscale" "1"
 	"origin" "-141 -52 -39"
 	editor
 	{
-		"color" "255 255 0"
+		"color" "220 30 220"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[0 4000]"
@@ -982,21 +1010,28 @@ entity
 entity
 {
 	"id" "249"
-	"classname" "prop_static"
+	"classname" "prop_physics"
+	"allowfunnel" "1"
+	"AllowSilentDissolve" "1"
 	"angles" "0 15 0"
 	"fademindist" "-1"
 	"fadescale" "1"
+	"glowcolor" "255 255 255"
+	"glowdist" "1024"
+	"inertiascale" "1.0"
 	"model" "models/props/lab_chair/lab_chair.mdl"
+	"physdamagescale" "0.1"
 	"renderamt" "255"
 	"rendercolor" "255 255 255"
 	"scale" "1 1 1"
 	"skin" "0"
 	"solid" "6"
+	"spawnflags" "256"
 	"uniformscale" "1"
 	"origin" "-45 -103 -39"
 	editor
 	{
-		"color" "255 255 0"
+		"color" "220 30 220"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[0 4000]"

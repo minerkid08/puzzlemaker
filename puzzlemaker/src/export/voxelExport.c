@@ -54,10 +54,7 @@ void exportVoxel(Voxel* voxel, ivec3 pos, ivec3 size)
 		Side* side = &brush->sides[i];
 		side->material = voxelConfig->nodraw;
 		if (voxel->faces & (1 << i))
-		{
-			if (voxel->portalability[i].portal == SIDE_BACKSTAGE)
-				side->material = voxelConfig->backstage;
-		}
+			side->material = voxelConfig->backstage;
 	}
 }
 
@@ -670,14 +667,14 @@ static void exportFaces()
 						side->material = face->tile->wallTexture;
 						side->texWidth = face->tile->textureWidth;
 						side->texHeight = face->tile->textureHeight;
-						side->uoff = offset[0] * face->tile->textureWidth;
-						side->voff = offset[1] * face->tile->textureHeight;
+						side->uoff = -offset[0] * face->tile->textureWidth;
+						side->voff = -offset[1] * face->tile->textureHeight;
 						if (face->dir == DIR_NEG_Z)
-							side->alignment = TEX_ALIGNMENT_BOTTOM_LEFT;
+							side->alignment = TEX_ALIGNMENT_BOTTOM_RIGHT;
 						else
 						{
 							side->uoff = -offset[0] * face->tile->textureWidth;
-							side->alignment = TEX_ALIGNMENT_BOTTOM_RIGHT;
+							side->alignment = TEX_ALIGNMENT_BOTTOM_LEFT;
 						}
 
 						float sizey = b->bound2[1] - b->bound1[1];
@@ -740,7 +737,7 @@ static void exportFaces()
 						side->texWidth = face->tile->textureWidth;
 						side->texHeight = face->tile->textureHeight;
 						side->uoff = offset[0] * face->tile->textureWidth;
-						side->voff = offset[1] * face->tile->textureHeight;
+						side->voff = -offset[1] * face->tile->textureHeight;
 						if (face->dir == DIR_NEG_Y)
 							side->alignment = TEX_ALIGNMENT_BOTTOM_LEFT;
 						else

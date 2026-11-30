@@ -358,6 +358,19 @@ void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods
 				return;
 			rotateSelection(-90);
 		}
+		if (key == GLFW_KEY_DELETE)
+		{
+			if (selection.type == SELECTION_ITEM)
+			{
+				selection.type = SELECTION_NONE;
+				removeItem(selection.item);
+			}
+			if (selection.type == SELECTION_ANTLINE)
+			{
+				selection.type = SELECTION_NONE;
+				removeAntline(selection.antline);
+			}
+		}
 		if (key == GLFW_KEY_H)
 		{
 			if (mods & GLFW_MOD_ALT)

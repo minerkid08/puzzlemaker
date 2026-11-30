@@ -85,11 +85,14 @@
 		"id": "dropper",
 		"name": "Cube Dropper",
 		"model": "dropper.obj",
-		"instance": "dropper",
+		"instance": "dropper-[portal]",
+		"deleteIntersectingVoxels": true,
+		"deleteIntersectingVoxelsEditor": false,
+		"genMissingVoxels": false,
 		"bound1": [
 			-1,
 			-1,
-			0
+			-6
 		],
 		"bound2": [
 			1,
@@ -126,6 +129,85 @@
 					"Antique Cube": "models/props/cubes/antique_cube.mdl",
 					"Schrodinger's Cube": "models/props/cubes/schrodinger_cube.mdl",
 					"Schrodinger's Cube (rusty)": "models/props/cubes/schrodinger_cube_rusty.mdl"
+				}
+			},
+			{
+				"kv": "portal",
+				"name": "Portalibility",
+				"type": "drop-int",
+				"defaultValue": 0,
+				"options": {
+					"black": 1,
+					"white": 0
+				}
+			}
+		],
+		"inputs": [
+			{
+				"name": "Drop Cube",
+				"trueInput": "instance:drop;Test"
+			}
+		]
+	},
+	{
+		"type": "entity",
+		"id": "dropper",
+		"name": "Shrodinger Cube Dropper",
+		"model": "dropper.obj",
+		"instance": "dropper-double-[portal]",
+		"deleteIntersectingVoxels": true,
+		"deleteIntersectingVoxelsEditor": false,
+		"genMissingVoxels": false,
+		"bound1": [
+			-1,
+			-1,
+			-6
+		],
+		"bound2": [
+			1,
+			1,
+			2
+		],
+		"snapMode": "mini-corner",
+		"ceiling": true,
+		"keyvalues": [
+			{
+				"kv": "autorespawn",
+				"name": "Auto Respawn",
+				"type": "bool",
+				"defaultValue": true
+			},
+			{
+				"kv": "dropinitial",
+				"name": "Drop Initial",
+				"type": "bool",
+				"defaultValue": true
+			},
+			{
+				"kv": "cubeType",
+				"name": "Cube Type",
+				"type": "drop-string",
+				"defaultValue": 7,
+				"options": {
+					"Weighted Storage Cube": "models/props/cubes/standard_cube.mdl",
+					"Weighted Storage Cube (rusty)": "models/props/cubes/standard_cube_rusty.mdl",
+					"Weighted Companion Cube": "models/props/cubes/companion_cube.mdl",
+					"Discouragement Redirection Cube": "models/props/cubes/reflection_cube.mdl",
+					"Discouragement Redirection Cube (rusty)": "models/props/cubes/reflection_cube_rusty.mdl",
+					"Edgeless Safety Cube": "models/props/cubes/sphere.mdl",
+					"Antique Cube": "models/props/cubes/antique_cube.mdl",
+					"Schrodinger's Cube": "models/props/cubes/schrodinger_cube.mdl",
+					"Schrodinger's Cube (rusty)": "models/props/cubes/schrodinger_cube_rusty.mdl"
+				}
+			},
+			{
+				"kv": "portal",
+				"name": "Portalibility",
+				"type": "drop-int",
+				"defaultValue": 0,
+				"options": {
+					"black": 1,
+					"white": 0
 				}
 			}
 		],

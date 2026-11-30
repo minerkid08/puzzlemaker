@@ -1,6 +1,9 @@
 #include "camera.h"
+#include "compile/compile.h"
+#include "compile/compileThread.h"
 #include "dynList.h"
 #include "settings.h"
+#include <string.h>
 
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
 
@@ -9,6 +12,45 @@
 static bool open = 0;
 extern ImVec2 zero;
 extern char queueThemeUpdate;
+
+extern CompileStatus compileStatus;
+
+static char p2ce[512];
+static char bin[512];
+static char maps[512];
+
+void loadCompileSettings()
+{
+	for (int i = 0; i < strlen(compileStatus.p2ce); i++)
+	{
+		char c = compileStatus.p2ce[i];
+		if (c == '%')
+			i++;
+		c = compileStatus.p2ce[i];
+		p2ce[i] = c;
+		p2ce[i + 1] = 0;
+	}
+
+	for (int i = 0; i < strlen(compileStatus.bin); i++)
+	{
+		char c = compileStatus.bin[i];
+		if (c == '%')
+			i++;
+		c = compileStatus.bin[i];
+		bin[i] = c;
+		bin[i + 1] = 0;
+	}
+
+	for (int i = 0; i < strlen(compileStatus.maps); i++)
+	{
+		char c = compileStatus.maps[i];
+		if (c == '%')
+			i++;
+		c = compileStatus.maps[i];
+		maps[i] = c;
+		maps[i + 1] = 0;
+	}
+}
 
 void openEditorSettingsUi()
 {
@@ -48,6 +90,30 @@ void renderEditorSettingsUi()
 	}
 	igSameLine(0, -1);
 	igTextDisabled("(Requires Restart)");
+
+	if (igTreeNodeEx_Str("Compile Steps", ImGuiTreeNodeFlags_Framed | ImGuiTreeNodeFlags_DefaultOpen))
+	{
+		igInputText("Game Path", compileStatus.p2ce, 512, 0, 0, 0);
+		igInputText("Binary Path", compileStatus.bin, 512, 0, 0, 0);
+		igInputText("Maps Path", compileStatus.maps, 512, 0, 0, 0);
+
+		CompileStep* steps = getCompileSteps();
+		for (int i = 1; i < compileStatus.stepCount; i++)
+		{
+			CompileStep* step = &steps[i];
+			igPushID_Int(i);
+			if (igTreeNode_Str(step->name))
+			{
+				igInputText("Name", step->name, 32, 0, 0, 0);
+				igInputText("Command", step->cmd, 512, 0, 0, 0);
+				igCheckbox("Ignore Exit Code", (bool*)&step->ignoreExitCode);
+				igTreePop();
+			}
+			igPopID();
+		}
+
+		igTreePop();
+	}
 
 	igEnd();
 }

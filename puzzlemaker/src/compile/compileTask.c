@@ -41,23 +41,30 @@ void loadTaskList()
 	{
 		cJSON* item = jsonArrGetObject(steps, i);
 		CompileStep* step = &compileStatus.compileSteps[i + 1];
-		step->name = jsonGetStrD(item, "name");
-		step->cmd = jsonGetStrD(item, "cmd");
+		const char* c = jsonGetStr(item, "name");
+		strcpy(step->name, c);
+		c = jsonGetStr(item, "cmd");
+		strcpy(step->cmd, c);
 		step->ignoreExitCode = jsonGetBoolC(item, "ignoreExitCode", 0);
 		popStackFrame();
 	}
 	popStackFrame();
 
-	compileStatus.p2ce = jsonGetStrD(json, "p2ce");
-	compileStatus.maps = jsonGetStrD(json, "maps");
-	compileStatus.bin = jsonGetStrD(json, "bin");
+	const char* c = jsonGetStr(json, "p2ce");
+	strcpy(compileStatus.p2ce, c);
+	c = jsonGetStr(json, "bin");
+	strcpy(compileStatus.bin, c);
+	c = jsonGetStr(json, "maps");
+	strcpy(compileStatus.maps, c);
+
+	loadCompileSettings();
 
 	compileStatus.stepCount++;
 	CompileStep* step = &compileStatus.compileSteps[compileStatus.stepCount];
-	step->name = "done";
+	strcpy(step->name, "done");
 
 	step = &compileStatus.compileSteps[0];
-	step->name = "generate vmf";
+	strcpy(step->name, "generate vmf");
 
 	cJSON_Delete(json);
 

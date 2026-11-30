@@ -6,9 +6,9 @@ typedef struct
 	int stepCount;
 	int currentStep;
 	CompileStep* compileSteps;
-	const char* p2ce;
-	const char* bin;
-	const char* maps;
+	char p2ce[512];
+	char bin[512];
+	char maps[512];
 	char curPath[512];
 	char curPathProc[512];
 	char buf[256];
@@ -21,3 +21,4 @@ void startCompileThread();
 void loadTaskList();
 
 void resumeCompileThread();
+void loadCompileSettings();

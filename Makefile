@@ -57,29 +57,15 @@ $(build)/clib.lib: $(clibObjFiles)
 	@echo linking $@
 	@ar rcs $@ $^
 
-$(puzBuild)/%.o: $(src)/%.c | $(build)
+$(puzBuild)/%.o: $(src)/%.c
 	@echo building $<
+	@mkdir -p $(@D)
 	@clang --target=x86_64-windows-msvc $(inc) -g -c $< -o $@ -Wno-deprecated-declarations -MMD -MP
 
-$(build)/%.o: $(libDir)/%.c | $(build)
+$(build)/%.o: $(libDir)/%.c
 	@echo building $<
+	@mkdir -p $(@D)
 	@clang --target=x86_64-windows-msvc $(inc) -g -c $< -o $@ -Wno-deprecated-declarations -MMD -MP
-
-$(build):
-	@mkdir -p $(build)/puzzlemaker
-	@mkdir -p $(build)/puzzlemaker/antline
-	@mkdir -p $(build)/puzzlemaker/export
-	@mkdir -p $(build)/puzzlemaker/item
-	@mkdir -p $(build)/puzzlemaker/packages
-	@mkdir -p $(build)/puzzlemaker/compile
-	@mkdir -p $(build)/puzzlemaker/ui
-	@mkdir -p $(build)/puzzlemaker/voxel
-	@mkdir -p $(build)/puzzlemaker/renderer
-	@mkdir -p $(build)/puzzlemaker/export/script
-	@mkdir -p $(build)/lua/src
-	@mkdir -p $(build)/glad/src/glad
-	@mkdir -p $(build)/clib/src/math
-	@mkdir -p $(build)/cjson/src
 
 clean:
 	@rm -r $(build)

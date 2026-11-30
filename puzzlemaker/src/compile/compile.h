@@ -2,8 +2,8 @@
 
 typedef struct
 {
-	const char* name;
-	const char* cmd;
+	char name[32];
+	char cmd[512];
 	int ignoreExitCode;
 } CompileStep;
 

@@ -6,12 +6,6 @@
 #include <string.h>
 #include <sys/stat.h>
 
-#ifdef __linux__
-#include <unistd.h>
-#else
-#include <windows.h>
-#endif
-
 CompileStatus compileStatus;
 
 void processString(const char* str, char* out)
@@ -82,8 +76,6 @@ void openCompilePopup();
 
 void startCompile()
 {
-	printf("%s\n", mapSettings.name);
-
 	compileStatus.failed = 0;
 	compileStatus.currentStep = 0;
 	openCompilePopup();

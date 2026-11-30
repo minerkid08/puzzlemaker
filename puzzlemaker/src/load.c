@@ -10,6 +10,7 @@
 #include "selection.h"
 #include "utils.h"
 #include "voxel/voxel.h"
+#include "voxel/voxelConfig.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -90,9 +91,7 @@ void load()
 		for (int y = 0; y < MAP_SIZE; y++)
 		{
 			for (int x = 0; x < MAP_SIZE; x++)
-			{
 				getVoxel(x, y, z)->solid = 1;
-			}
 		}
 	}
 
@@ -102,6 +101,57 @@ void load()
 	mapReigonEnd[0] = -1;
 	mapReigonEnd[1] = -1;
 	mapReigonEnd[2] = -1;
+
+	int portalBit = jsonGetIntC(json, "portalBit", 0);
+
+	cJSON* settings = jsonGetObjectC(json, "settings");
+	if (settings)
+	{
+		const char* themeName = jsonGetStr(settings, "theme");
+		Theme* theme = 0;
+		for (int i = 0; i < dynList_size(themeList); i++)
+		{
+			Theme* t = &themeList[i];
+			if (strcmp(themeName, t->name) == 0)
+			{
+				theme = t;
+				break;
+			}
+		}
+		if (theme)
+			setTheme(theme);
+		else
+			errorf("unknown theme '%s'", themeName);
+		mapSettings.regen = jsonGetInt(settings, "regen");
+		mapSettings.boots = jsonGetInt(settings, "boots");
+		mapSettings.portalGun = jsonGetInt(settings, "portalgun");
+		mapSettings.paintGun = jsonGetInt(settings, "paintgun");
+		mapSettings.gameType = jsonGetInt(settings, "gametype");
+		mapSettings.maxHealth = jsonGetInt(settings, "maxhealth");
+		if (cJSON_GetObjectItem(settings, "maxExposure"))
+		{
+			PostProcessData* data = &mapSettings.postProcess;
+			data->maxExposure = jsonGetFloat(settings, "maxExposure");
+			data->minExposure = jsonGetFloat(settings, "minExposure");
+			data->tonemapRate = jsonGetFloat(settings, "tonemapRate");
+			data->brightPixelPercent = jsonGetFloat(settings, "brightPixelPercent");
+
+			jsonGetVec3(settings, "primaryFogColor", data->primaryFogColor);
+			jsonGetVec3(settings, "secondaryFogColor", data->secondaryFogColor);
+			data->fogStart = jsonGetFloat(settings, "fogStart");
+			data->fogEnd = jsonGetFloat(settings, "fogEnd");
+			data->fogDensity = jsonGetFloat(settings, "fogDensity");
+
+			data->minFalloff = jsonGetFloat(settings, "minFalloff");
+			data->maxFalloff = jsonGetFloat(settings, "maxFalloff");
+			data->maxWeight = jsonGetFloat(settings, "maxWeight");
+			data->fadeInDuration = jsonGetFloat(settings, "fadeInDuration");
+			data->fadeOutDuration = jsonGetFloat(settings, "fadeOutDuration");
+			const char* filename = jsonGetStr(settings, "filename");
+			strncpy(data->filename, filename, 256);
+		}
+		popStackFrame();
+	}
 
 	cJSON* voxelArr = jsonGetArray(json, "voxels");
 	int voxelArrLen = cJSON_GetArraySize(voxelArr);
@@ -117,24 +167,47 @@ void load()
 
 		if (v->solid)
 		{
-			cJSON* portal = cJSON_GetObjectItem(voxel, "portal0");
-			if (cJSON_IsBool(portal))
+			v->portalability[0].portal = jsonGetInt(voxel, "portal0");
+			v->portalability[1].portal = jsonGetInt(voxel, "portal1");
+			v->portalability[2].portal = jsonGetInt(voxel, "portal2");
+			v->portalability[3].portal = jsonGetInt(voxel, "portal3");
+			v->portalability[4].portal = jsonGetInt(voxel, "portal4");
+			v->portalability[5].portal = jsonGetInt(voxel, "portal5");
+			for (int i = 0; i < 6; i++)
 			{
-				v->portalability[0].portal = jsonGetBool(voxel, "portal0");
-				v->portalability[1].portal = jsonGetBool(voxel, "portal1");
-				v->portalability[2].portal = jsonGetBool(voxel, "portal2");
-				v->portalability[3].portal = jsonGetBool(voxel, "portal3");
-				v->portalability[4].portal = jsonGetBool(voxel, "portal4");
-				v->portalability[5].portal = jsonGetBool(voxel, "portal5");
-			}
-			else
-			{
-				v->portalability[0].portal = jsonGetInt(voxel, "portal0");
-				v->portalability[1].portal = jsonGetInt(voxel, "portal1");
-				v->portalability[2].portal = jsonGetInt(voxel, "portal2");
-				v->portalability[3].portal = jsonGetInt(voxel, "portal3");
-				v->portalability[4].portal = jsonGetInt(voxel, "portal4");
-				v->portalability[5].portal = jsonGetInt(voxel, "portal5");
+				if (portalBit == 0)
+				{
+					int p = v->portalability[i].portal;
+					int p2 = 0;
+					int limit = voxelConfig->noportalCount;
+					if (p & 1)
+					{
+						p2 |= voxelConfig->portalBit;
+						limit = voxelConfig->portalCount;
+					}
+					if (limit > 1)
+					{
+						if (p & 2)
+							p2 |= 1;
+					}
+					v->portalability[i].portal = p2;
+				}
+				else
+				{
+					int p = v->portalability[i].portal;
+					int p2 = 0;
+					int limit = voxelConfig->noportalCount;
+					int index = p & ~(portalBit);
+					if (p & portalBit)
+					{
+						p2 |= voxelConfig->portalBit;
+						limit = voxelConfig->portalCount;
+					}
+					if (limit <= index)
+						index = 0;
+					p2 |= index;
+					v->portalability[i].portal = p2;
+				}
 			}
 		}
 		else
@@ -399,55 +472,6 @@ void load()
 				}
 			}
 		}
-	}
-
-	cJSON* settings = jsonGetObjectC(json, "settings");
-	if (settings)
-	{
-		const char* themeName = jsonGetStr(settings, "theme");
-		Theme* theme = 0;
-		for (int i = 0; i < dynList_size(themeList); i++)
-		{
-			Theme* t = &themeList[i];
-			if (strcmp(themeName, t->name) == 0)
-			{
-				theme = t;
-				break;
-			}
-		}
-		if (theme)
-			setTheme(theme);
-		else
-			errorf("unknown theme '%s'", themeName);
-		mapSettings.regen = jsonGetInt(settings, "regen");
-		mapSettings.boots = jsonGetInt(settings, "boots");
-		mapSettings.portalGun = jsonGetInt(settings, "portalgun");
-		mapSettings.paintGun = jsonGetInt(settings, "paintgun");
-		mapSettings.gameType = jsonGetInt(settings, "gametype");
-		mapSettings.maxHealth = jsonGetInt(settings, "maxhealth");
-		if (cJSON_GetObjectItem(settings, "maxExposure"))
-		{
-			PostProcessData* data = &mapSettings.postProcess;
-			data->maxExposure = jsonGetFloat(settings, "maxExposure");
-			data->minExposure = jsonGetFloat(settings, "minExposure");
-			data->tonemapRate = jsonGetFloat(settings, "tonemapRate");
-			data->brightPixelPercent = jsonGetFloat(settings, "brightPixelPercent");
-
-			jsonGetVec3(settings, "primaryFogColor", data->primaryFogColor);
-			jsonGetVec3(settings, "secondaryFogColor", data->secondaryFogColor);
-			data->fogStart = jsonGetFloat(settings, "fogStart");
-			data->fogEnd = jsonGetFloat(settings, "fogEnd");
-			data->fogDensity = jsonGetFloat(settings, "fogDensity");
-
-			data->minFalloff = jsonGetFloat(settings, "minFalloff");
-			data->maxFalloff = jsonGetFloat(settings, "maxFalloff");
-			data->maxWeight = jsonGetFloat(settings, "maxWeight");
-			data->fadeInDuration = jsonGetFloat(settings, "fadeInDuration");
-			data->fadeOutDuration = jsonGetFloat(settings, "fadeOutDuration");
-			const char* filename = jsonGetStr(settings, "filename");
-			strncpy(data->filename, filename, 256);
-		}
-		popStackFrame();
 	}
 
 	cJSON* editor = jsonGetObjectC(json, "editor");

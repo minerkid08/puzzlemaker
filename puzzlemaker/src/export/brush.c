@@ -322,13 +322,16 @@ void exportBrush(FILE* file, Brush* brush)
 			vec3 zero = {0, 0, 0};
 			vec3 intersect;
 			planeIntersect(ref, normal, zero, normal, intersect);
-			if (side->material[strlen(side->material) - 1] == 'D')
+			char shouldPrint = (side->material[strlen(side->material) - 1] == 'D');
+			if (shouldPrint)
 			{
 				printf("\nside %d\n", side->id);
 				printf("tex %s\n", side->material);
-				printf("offset: %.2f\n", side->uoff);
+				printf("offsetx: %.2f\n", side->uoff);
+				printf("offsety: %.2f\n", side->voff);
 				printf("texSize: %d\n", side->texWidth);
 				printf("xscale: %.2f\n", side->uScale);
+				printf("yscale: %.2f\n", side->vScale);
 				vec3* v = &side->verts[0];
 				printf("v0: %.2f, %.2f, %.2f\n", (*v)[0], (*v)[1], (*v)[2]);
 				v = &side->verts[1];
@@ -345,43 +348,52 @@ void exportBrush(FILE* file, Brush* brush)
 
 			vec3 intersect2;
 			planeIntersect(ref, uDir, intersect, uDir, intersect2);
-			if (side->material[strlen(side->material) - 1] == 'D')
+			if (shouldPrint)
 				printf("intersect2: %.2f, %.2f, %.2f\n", intersect2[0], intersect2[1], intersect2[2]);
 			vec3 offLine;
 			offLine[0] = intersect2[0] - intersect[0];
 			offLine[1] = intersect2[1] - intersect[1];
 			offLine[2] = intersect2[2] - intersect[2];
-			if (side->material[strlen(side->material) - 1] == 'D')
-				printf("offline: %.2f, %.2f, %.2f\n", offLine[0], offLine[1], offLine[2]);
+			if (shouldPrint)
+				printf("offlinex: %.2f, %.2f, %.2f\n", offLine[0], offLine[1], offLine[2]);
 			xoff = -sqrtf(offLine[0] * offLine[0] + offLine[1] * offLine[1] + offLine[2] * offLine[2]);
 			glm_normalize(offLine);
 			float d = glm_vec3_dot(offLine, uDir);
 			if (d < 0)
 				xoff = -xoff;
-			if (side->material[strlen(side->material) - 1] == 'D')
+			if (shouldPrint)
 				printf("xoff: %.2f\n", xoff);
 			xoff /= horizScale;
+			if (shouldPrint)
+				printf("d: %.2f\n", d);
+
 			offLine[0] = ref[0] - intersect2[0];
 			offLine[1] = ref[1] - intersect2[1];
 			offLine[2] = ref[2] - intersect2[2];
-			if (side->material[strlen(side->material) - 1] == 'D')
-				printf("offliney: %.2f, %.2f, %.2f\n", offLine[0], offLine[1], offLine[2]);
-			if (side->material[strlen(side->material) - 1] == 'D')
-				printf("d: %.2f\n", d);
 			yoff = sqrtf(offLine[0] * offLine[0] + offLine[1] * offLine[1] + offLine[2] * offLine[2]);
+			if (shouldPrint)
+				printf("offliney: %.2f, %.2f, %.2f\n", offLine[0], offLine[1], offLine[2]);
 			glm_normalize(offLine);
 			d = glm_vec3_dot(offLine, vDir);
 			if (d > 0)
 				yoff = -yoff;
+			if (shouldPrint)
+				printf("yoff: %.2f\n", yoff);
 			yoff /= vertScale;
+			if (shouldPrint)
+				printf("d: %.2f\n", d);
 			xoff += side->uoff;
 			yoff += side->voff;
-			if (side->material[strlen(side->material) - 1] == 'D')
+			if (shouldPrint)
 				printf("xoff + offset: %.2f\n", xoff);
+			if (shouldPrint)
+				printf("yoff + offset: %.2f\n", yoff);
 			xoff = fmodf(xoff, side->texWidth);
 			yoff = fmodf(yoff, side->texHeight);
-			if (side->material[strlen(side->material) - 1] == 'D')
+			if (shouldPrint)
 				printf("xoff %% texSize: %.2f\n", xoff);
+			if (shouldPrint)
+				printf("yoff %% texSize: %.2f\n", yoff);
 		}
 		else
 		{

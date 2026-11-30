@@ -7,6 +7,7 @@
 #include "mapsettings.h"
 #include "packages/theme.h"
 #include "voxel/voxel.h"
+#include "voxel/voxelConfig.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -18,6 +19,8 @@ void save()
 	snprintf(filename, 256, "maps/%s.chamb", mapSettings.name);
 	printf("saving '%s'\n", filename);
 	cJSON* json = cJSON_CreateObject();
+
+	cJSON_AddNumberToObject(json, "portalBit", voxelConfig->portalBit);
 
 	cJSON* voxelArr = cJSON_CreateArray();
 	cJSON_AddItemToObject(json, "voxels", voxelArr);
@@ -125,35 +128,35 @@ void save()
 			if (type == TYPE_STRING)
 				item = cJSON_CreateString(kv->value.s);
 			if (type == TYPE_VEC3)
-      {
+			{
 				item = cJSON_CreateArray();
-        cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[0]));
-        cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[1]));
-        cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[2]));
-      }
+				cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[0]));
+				cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[1]));
+				cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[2]));
+			}
 			if (type == TYPE_VEC4)
-      {
+			{
 				item = cJSON_CreateArray();
-        cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[0]));
-        cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[1]));
-        cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[2]));
-        cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[3]));
-      }
+				cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[0]));
+				cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[1]));
+				cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[2]));
+				cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[3]));
+			}
 			if (type == TYPE_COLOR3)
-      {
+			{
 				item = cJSON_CreateArray();
-        cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[0]));
-        cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[1]));
-        cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[2]));
-      }
+				cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[0]));
+				cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[1]));
+				cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[2]));
+			}
 			if (type == TYPE_COLOR4)
-      {
+			{
 				item = cJSON_CreateArray();
-        cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[0]));
-        cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[1]));
-        cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[2]));
-        cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[3]));
-      }
+				cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[0]));
+				cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[1]));
+				cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[2]));
+				cJSON_AddItemToArray(item, cJSON_CreateNumber(kv->value.v[3]));
+			}
 			if (type == TYPE_BITFIELD)
 			{
 				int value = 0;

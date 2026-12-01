@@ -1,5 +1,7 @@
 #include "cjson.h"
+#include "compile/compile.h"
 #include "compileThread.h"
+#include "dynList.h"
 #include "error.h"
 #include "jsonUtils.h"
 #include <stdio.h>
@@ -36,11 +38,13 @@ void loadTaskList()
 	cJSON* steps = jsonGetArray(json, "steps");
 
 	compileStatus.stepCount = cJSON_GetArraySize(steps);
-	compileStatus.compileSteps = malloc(sizeof(CompileStep) * (compileStatus.stepCount + 2));
+	compileStatus.compileSteps = dynList_new(compileStatus.stepCount + 2, sizeof(CompileStep));
+	compileStatus.compileSteps[0] = malloc(sizeof(CompileStep));
 	for (int i = 0; i < compileStatus.stepCount; i++)
 	{
 		cJSON* item = jsonArrGetObject(steps, i);
-		CompileStep* step = &compileStatus.compileSteps[i + 1];
+		CompileStep* step = malloc(sizeof(CompileStep));
+		compileStatus.compileSteps[i + 1] = step;
 		const char* c = jsonGetStr(item, "name");
 		strcpy(step->name, c);
 		c = jsonGetStr(item, "cmd");
@@ -60,10 +64,11 @@ void loadTaskList()
 	loadCompileSettings();
 
 	compileStatus.stepCount++;
-	CompileStep* step = &compileStatus.compileSteps[compileStatus.stepCount];
+	CompileStep* step = malloc(sizeof(CompileStep));
+	compileStatus.compileSteps[compileStatus.stepCount] = step;
 	strcpy(step->name, "done");
 
-	step = &compileStatus.compileSteps[0];
+	step = compileStatus.compileSteps[0];
 	strcpy(step->name, "generate vmf");
 
 	cJSON_Delete(json);

@@ -143,7 +143,7 @@ DWORD WINAPI compileThread(LPVOID data)
 		clearMessage();
 		for (int i = 0; i < compileStatus.stepCount; i++)
 		{
-			CompileStep* step = &compileStatus.compileSteps[i];
+			CompileStep* step = compileStatus.compileSteps[i];
 			writeMessagef("running %s\n\n", step->name);
 			if (i == 0)
 			{

@@ -104,7 +104,7 @@ int getCompileStepCount()
 	return compileStatus.stepCount;
 }
 
-CompileStep* getCompileSteps()
+CompileStep** getCompileSteps()
 {
 	return compileStatus.compileSteps;
 }

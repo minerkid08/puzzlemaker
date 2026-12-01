@@ -5,7 +5,7 @@ typedef struct
 {
 	int stepCount;
 	int currentStep;
-	CompileStep* compileSteps;
+	CompileStep** compileSteps;
 	char p2ce[512];
 	char bin[512];
 	char maps[512];

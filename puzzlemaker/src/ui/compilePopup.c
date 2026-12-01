@@ -20,7 +20,7 @@ void openCompilePopup()
 
 void updateCompilePopup()
 {
-	CompileStep* steps = getCompileSteps();
+	CompileStep** steps = getCompileSteps();
 	ImVec2 zero = {0, 0};
 
 	if (open == 0 && compileRunning)
@@ -35,9 +35,9 @@ void updateCompilePopup()
 		int step = getCompileStep();
 		float count = getCompileStepCount();
 		frac = step / (count - 1);
-		igProgressBar(frac, zero, steps[step].name);
+		igProgressBar(frac, zero, steps[step]->name);
 		if (failed)
-			igText("compile step '%s' failed", steps[step].name);
+			igText("compile step '%s' failed", steps[step]->name);
 
 		ImVec2 size = igGetContentRegionAvail();
 		ImGuiStyle* style = igGetStyle();

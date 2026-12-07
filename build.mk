@@ -39,7 +39,7 @@ windows: $(build)/lua.lib $(build)/glad.lib $(build)/cjson.lib $(build)/clib.lib
 
 linux: CC = gcc
 linux: $(luaObjFiles) $(gladObjFiles) $(cjsonObjFiles) $(clibObjFiles) $(objFiles)
-	$(CC) -g $^ $(libDir)/cimgui/bin/cimgui.a -lglfw -lzip -lm -lstdc++ -o build/linux/puzzlemaker.out
+	$(CC) -g $^ $(libDir)/cimgui/bin/cimgui.a -lm -lstdc++ -L. -lglfw -lzip -o build/linux/puzzlemaker.bin
 
 $(build)/lua.lib: $(luaObjFiles)
 	@echo linking $@

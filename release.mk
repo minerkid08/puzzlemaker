@@ -65,7 +65,7 @@ $(linux)/imgui.ini: imgui.ini.template
 	@mkdir -p $(@D)
 	@cp $< $@
 
-$(linux)/puzzlemaker: puzzlemaker/bin/puzzlemaker
+$(linux)/puzzlemaker: build/linux/puzzlemaker.bin
 	@echo copying $@
 	@mkdir -p $(@D)
 	@cp $< $@
@@ -85,9 +85,9 @@ $(linux)/%: %
 	@mkdir -p $(@D)
 	@cp $< $@
 
-build/puzzlemaker-linux.zip: $(linuxShaders) $(linux)/compileSteps.json $(linux)/imgui.ini $(linux)/puzzlemaker $(linux)/LexendDeca.ttf $(linuxEditorThemes) $(linuxDocs) $(linuxImages) $(linuxSamples) $(linux)/README.md $(linux)/icons.png $(linux)/packages/base.zip $(linux)/packages/logic.zip
+build/puzzlemaker-linux.zip: $(linuxShaders) $(linux)/compileSteps.json $(linux)/imgui.ini $(linux)/puzzlemaker $(linux)/LexendDeca.ttf $(linuxEditorThemes) $(linuxDocs) $(linuxImages) $(linuxSamples) $(linux)/README.md $(linux)/icons.png $(linux)/packages/base.zip $(linux)/packages/logic.zip $(linux)/libglfw.so $(linux)/libzip.so
 	@echo zipping puzzlemaker-linux.zip
-	@cd build/linux && zip -r ../puzzlemaker-linux.zip * >> /dev/null
+	@cd build/linux && zip -r ../puzzlemaker-linux.zip puzzlemaker >> /dev/null
 
 $(windows)/shaders/%: shaders/%
 	@echo copying $@
@@ -120,15 +120,15 @@ $(windows)/imgui.ini: imgui.ini.template
 	@mkdir -p $(@D)
 	@cp $< $@
 
-$(windows)/puzzlemaker.exe: build/puzzlemaker.exe
+$(windows)/puzzlemaker.exe: build/windows/puzzlemaker.exe
 	@echo copying $@
 	@mkdir -p $(@D)
-	cp $< $@
+	@cp $< $@
 
-$(windows)/puzzlemaker.pdb: build/puzzlemaker.pdb
+$(windows)/puzzlemaker.pdb: build/windows/puzzlemaker.pdb
 	@echo copying $@
 	@mkdir -p $(@D)
-	cp $< $@
+	@cp $< $@
 
 $(windows)/packages/base.zip: build/base.zip
 	@echo copying $@
@@ -147,4 +147,4 @@ $(windows)/%: %
 
 build/puzzlemaker-windows.zip: $(windowsShaders) $(windows)/compileSteps.json $(windows)/imgui.ini $(windows)/puzzlemaker.exe $(windows)/puzzlemaker.pdb $(windows)/LexendDeca.ttf $(windowsEditorThemes) $(windowsDocs) $(windowsImages) $(windowsSamples) $(windows)/README.md $(windows)/icons.png $(windows)/packages/base.zip $(windows)/packages/logic.zip $(windows)/busybox.exe $(windows)/mkdir.exe $(windows)/cp.exe $(windows)/libz.dll $(windows)/libzip.dll $(windows)/glfw3.dll
 	@echo zipping puzzlemaker-windows.zip
-	@cd build/windows && zip -r ../puzzlemaker-windows.zip * >> /dev/null
+	@cd build/windows && zip -r ../puzzlemaker-windows.zip puzzlemaker >> /dev/null

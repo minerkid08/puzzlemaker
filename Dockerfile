@@ -2,8 +2,8 @@ FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get update && apt install make gcc g++ libzip4-dev libglfw3-dev libgl-dev -y && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt install make gcc g++ libzip-dev libglfw3-dev libgl-dev -y && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /app
+WORKDIR /data/puzzlemaker
 
-CMD ["/bin/bash"]
+CMD ["/bin/make", "-f", "build.mk", "linux", "build=build/linux"]

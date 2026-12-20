@@ -8,3 +8,5 @@ void uiViewport(FrameBuffer* framebuffer);
 void uiMenuBar();
 void uiNewFrame();
 void uiEndFrame();
+
+extern int popupOpen;

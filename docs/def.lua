@@ -11,7 +11,7 @@ Direction = {
 ---@enum TextureAlignment
 TextureAlignment = {
 	None = 0,
-	BottomLeft= 1,
+	BottomLeft = 1,
 	Fit = 5
 };
 
@@ -67,6 +67,7 @@ function vec2.cross(a, b) end
 
 ---@class vec3 : [number, number, number]
 vec3 = {}
+
 ---@param x number
 ---@param y number
 ---@param z number
@@ -105,6 +106,10 @@ function vec3.dot(a, b) end
 ---@param b vec3
 ---@return vec3
 function vec3.cross(a, b) end
+
+---@param target vec3
+---@return vec3
+function vec3.lookAt(target) end
 
 ---@type vec3
 vec3.forward = { 0, 0, 1 };
@@ -164,6 +169,31 @@ function mat4.up(mat) end
 ---@param mat mat4
 ---@return vec3
 function mat4.right(mat) end
+
+---@param mat mat4
+---@return mat4
+function mat4.inverse(mat) end
+
+---@class Mesh
+Mesh = {};
+---@class Texture
+Texture = {};
+
+Renderer = {};
+
+---@param transform mat4
+function Renderer.setTransform(transform) end
+
+---@param mesh Mesh
+---@param transform mat4?
+function Renderer.renderMesh(mesh, transform) end
+
+---@param pos vec3
+---@param size vec2
+---@param direction Direction
+---@param texture Texture
+---@param transform mat4?
+function Renderer.renderQuad(pos, size, direction, texture, transform) end
 
 ---@class Brush
 Brush = {}
@@ -248,6 +278,15 @@ function Entity:addOutput(output, entity, input, argument, delay) end
 
 function Entity:markAsIO() end
 
+---@class ItemKv
+ItemKv = {};
+
+---@return number|boolean|string|vec2|vec3
+function ItemKv:getValue() end
+
+---@param value number|boolean|string|vec2|vec3
+function ItemKv:setValue(value) end
+
 Item = {};
 
 ---@return string
@@ -266,8 +305,12 @@ function Item.getRotation() end
 function Item.getTransform() end
 
 ---@param key string
----@return (number|boolean|string), (number|string)?
+---@return ItemKv
 function Item.getKv(key) end
+
+---@param key string
+---@return (number|boolean|string), (number|string)?
+function Item.getKvValue(key) end
 
 ---@return (vec2|vec3)
 function Item.getSize() end
@@ -281,3 +324,11 @@ function Item.instanceStr(instance) end
 
 ---@return Entity?, Brush[]?
 function Item.defaultExport() end
+
+---@param name string
+---@return Mesh|Texture
+function Item.getResource(name) end
+
+---@param bound1 vec3
+---@param bound2 vec3
+function Item.setBounds(bound1, bound2) end

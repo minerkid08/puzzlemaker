@@ -16,11 +16,7 @@
 
 static ItemCallbacks callbacks;
 
-#ifdef __linux__
 __attribute__((constructor)) static void entityItemProcInit()
-#else
-void entityItemProcInit()
-#endif
 {
 	callbacks.init = entityItemInit;
 	callbacks.exportItem = entityItemExport;
@@ -28,15 +24,8 @@ void entityItemProcInit()
 	callbacks.getBoundingBox = entityItemGetBoundingBox;
 	callbacks.save = entityItemSave;
 	callbacks.load = entityItemLoad;
+	callbacks.deleteItem = entityItemDelete;
 }
-
-#if defined(_MSC_VER)
-#pragma section(".CRT$XCU", read)
-
-__declspec(allocate(".CRT$XCU")) void (*entityItemProcInitPtr)(void) = entityItemProcInit;
-
-#pragma comment(linker, "/include:entityItemProcInitPtr")
-#endif
 
 void* loadEntityItemDef(cJSON* item, ItemDefinition* itemDef)
 {
@@ -117,7 +106,7 @@ void entityItemRender(Item* item)
 	renderMesh(def->mesh, transform);
 }
 
-void entityItemExport(Item* item)
+int entityItemExport(Item* item)
 {
 	EntityItemDef* defData = item->def->data;
 
@@ -190,6 +179,8 @@ void entityItemExport(Item* item)
 
 	if (dynList_size(item->outputs))
 		entity->outputs = item->outputs;
+
+	return 0;
 }
 
 void entityItemGetBoundingBox(Item* item, vec3 min, vec3 max)
@@ -205,5 +196,9 @@ void entityItemSave(Item* item, cJSON* json)
 }
 
 void entityItemLoad(Item* item, cJSON* json)
+{
+}
+
+void entityItemDelete(Item* item)
 {
 }

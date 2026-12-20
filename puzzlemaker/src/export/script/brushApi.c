@@ -1,9 +1,13 @@
-#include "api.h"
 #include "export/brush.h"
 #include "lua/lauxlib.h"
 #include "lua/lua.h"
+#include "scriptApi/api.h"
 #include "utils.h"
 #include <string.h>
+
+#define exportCheck()                                                                                                  \
+	if (scriptMode != SCRIPT_EXPORT)                                                                                   \
+		luaL_error(l, "can only call export functions during item export");
 
 static int brushNew(lua_State* l);
 static int brushSetTexture(lua_State* l);
@@ -50,6 +54,7 @@ void addBrushApi(lua_State* l)
 
 static int brushNew(lua_State* l)
 {
+	exportCheck();
 	vec3 start;
 	vec3 end;
 
@@ -70,6 +75,7 @@ static int brushNew(lua_State* l)
 
 static int brushSetTexture(lua_State* l)
 {
+	exportCheck();
 	if (lua_gettop(l) == 3)
 		lua_pushnil(l);
 
@@ -187,6 +193,7 @@ static int brushSetTexture(lua_State* l)
 
 static int brushTransform(lua_State* l)
 {
+	exportCheck();
 	Brush* brush = luaGetBrush(l, 1);
 
 	vec3 pos;
@@ -238,6 +245,7 @@ static int brushTransform(lua_State* l)
 
 static int brushTransformMat(lua_State* l)
 {
+	exportCheck();
 	Brush* brush = luaGetBrush(l, 1);
 
 	mat4 transform;

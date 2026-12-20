@@ -7,7 +7,9 @@ local tile = Item.getTile();
 
 local transform = Item.getFloorTransform();
 
-local startDisabled = Item.getKv("startdisabled");
+local kv = Item.getKv("startdisabled");
+local startDisabled = kv:getValue();
+---@cast startDisabled boolean
 
 ---@type FizzlerProp
 local propConfig = {

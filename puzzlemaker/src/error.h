@@ -13,13 +13,22 @@ extern jmp_buf jmpPoint;
 	_initErrorStack(strdup(initalFrame));                                                                                      \
 	res = setjmp(jmpPoint)
 
-void _initErrorStack(const char* initalFrame);
+typedef struct
+{
+	char* message;
+	int type;
+} StackFrame;
+
+extern void (*errorFunc)();
+
+void _initErrorStack(char* initalFrame);
 void pushStackFrame(const char* name);
+void pushStackFrameRaw(const char* name);
 void popStackFrame();
 void errorf(const char* name, ...);
 const char* getError();
 void setError(const char* err);
-const char** getStackTrace();
+StackFrame* getStackTrace();
 void clearError();
 void endStackTrace();
 

@@ -1,5 +1,81 @@
 [
 	{
+		"type": "script",
+		"id": "Panel",
+		"filename": "test.lua",
+		"keyvalues": [
+			{
+				"type": "drop-int",
+				"kv": "angle",
+				"defaultValue": 3,
+				"options": {
+					"30 degrees": 0,
+					"45 degrees": 1,
+					"60 degrees": 2,
+					"90 degrees": 3
+				}
+			},
+			{
+				"type": "drop-int",
+				"kv": "surface",
+				"defaultValue": 0,
+				"options": {
+					"Auto": 0,
+					"Floor": 1,
+					"Wall": 2,
+					"Ceiling": 3
+				}
+			},
+			{
+				"type": "bool",
+				"kv": "portal",
+				"defaultValue": false
+			}
+		],
+		"resources": [
+			{
+				"type": "mesh",
+				"name": "30",
+				"mesh": "panel30.obj"
+			},
+			{
+				"type": "mesh",
+				"name": "45",
+				"mesh": "panel45.obj"
+			},
+			{
+				"type": "mesh",
+				"name": "60",
+				"mesh": "panel60.obj"
+			},
+			{
+				"type": "mesh",
+				"name": "90",
+				"mesh": "panel90.obj"
+			}
+		],
+		"bound1": [
+			-1,
+			-1,
+			-1
+		],
+		"bound2": [
+			1,
+			1,
+			1
+		],
+		"deleteIntersectingVoxels": true,
+		"deleteIntersectingVoxelsEditor": false,
+		"genMissingVoxels": true,
+		"inputs": [
+			{
+				"name": "extend",
+				"trueInput": "FireUser1",
+				"falseInput": "FireUser2"
+			}
+		]
+	},
+	{
 		"type": "panel",
 		"id": "window",
 		"name": "Window",

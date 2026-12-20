@@ -25,6 +25,7 @@ __attribute__((constructor)) static void panelInit()
 	callbacks.getBoundingBox = panelItemGetBoundingBox;
 	callbacks.save = panelItemSave;
 	callbacks.load = panelItemLoad;
+	callbacks.deleteItem = panelItemDelete;
 }
 
 void* loadPanelItemDef(cJSON* item, ItemDefinition* itemDef)
@@ -737,7 +738,7 @@ void panelItemLoad(Item* item, cJSON* json)
 	}
 }
 
-void panelItemExport(Item* item)
+int panelItemExport(Item* item)
 {
 	PanelData* data = item->data;
 	PanelDefData* defData = item->def->data;
@@ -879,6 +880,8 @@ void panelItemExport(Item* item)
 		PanelItemDef* b2 = &border[PANEL_ITEM_ID_TOP_LEFT];
 		addBrush(entity, start, end, &b->texture, zTex, item, &b2->texture);
 	}
+
+	return 0;
 }
 
 void panelItemGetBoundingBox(Item* item, vec3 min, vec3 max)
@@ -891,4 +894,8 @@ void panelItemGetBoundingBox(Item* item, vec3 min, vec3 max)
 	max[0] = data->size[0] * data->tile[0];
 	max[1] = 0.125;
 	max[2] = data->size[1] * data->tile[1];
+}
+
+void panelItemDelete(Item* item)
+{
 }

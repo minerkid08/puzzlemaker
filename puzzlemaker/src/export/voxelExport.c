@@ -7,7 +7,6 @@
 #include "voxel/itemIntersection.h"
 #include "voxel/voxel.h"
 #include "voxel/voxelConfig.h"
-#include <string.h>
 
 #define SIDE_BACKSTAGE 0x7F
 #define SIDE_GENVOXEL 0x3F
@@ -48,6 +47,9 @@ void exportVoxel(Voxel* voxel, ivec3 pos, ivec3 size)
 		end[2] = pos[2] + size[2];
 	}
 	Brush* brush = exportCreateBrush(start, end);
+
+	if (voxel->faces == 0)
+		writeMessagef("voxel at %d, %d, %d has no faces\n", pos[0], pos[1], pos[2]);
 
 	for (int i = 0; i < 6; i++)
 	{
@@ -570,8 +572,6 @@ static void exportFaces()
 		int x = face->pos[0];
 		int y = face->pos[1];
 		int z = face->pos[2];
-		if (face->tile->wallTexture[strlen(face->tile->wallTexture) - 1] == 'D')
-			printf("new tile\n");
 		if (face->dir == DIR_POS_X || face->dir == DIR_NEG_X)
 		{
 			for (int z2 = 0; z2 < face->size[0]; z2++)
@@ -998,14 +998,14 @@ void exportVoxels()
 					tile[0] = 0;
 					tile[1] = height;
 					scanZ(voxel, x, y, z, &length, tile, 0, portabilityCheck);
+					ivec3 pos = {x, y, z};
+					ivec3 size = {1, height, length};
+					exportVoxel(voxel, pos, size);
 					for (int z2 = 0; z2 < length; z2++)
 					{
 						for (int y2 = 0; y2 < height; y2++)
 							getVoxel(x, y + y2, z + z2)->faces = 0;
 					}
-					ivec3 pos = {x, y, z};
-					ivec3 size = {1, height, length};
-					exportVoxel(voxel, pos, size);
 				}
 
 				if (dir == DIR_POS_Y || dir == DIR_NEG_Y)
@@ -1018,14 +1018,14 @@ void exportVoxels()
 					tile[0] = width;
 					tile[1] = 0;
 					scanZ(voxel, x, y, z, &length, tile, 0, portabilityCheck);
+					ivec3 pos = {x, y, z};
+					ivec3 size = {width, 1, length};
+					exportVoxel(voxel, pos, size);
 					for (int z2 = 0; z2 < length; z2++)
 					{
 						for (int x2 = 0; x2 < width; x2++)
 							getVoxel(x + x2, y, z + z2)->faces = 0;
 					}
-					ivec3 pos = {x, y, z};
-					ivec3 size = {width, 1, length};
-					exportVoxel(voxel, pos, size);
 				}
 
 				if (dir == DIR_POS_Z || dir == DIR_NEG_Z)
@@ -1038,14 +1038,14 @@ void exportVoxels()
 					tile[0] = height;
 					tile[1] = 0;
 					scanX(voxel, x, y, z, &length, tile, 0, portabilityCheck);
+					ivec3 pos = {x, y, z};
+					ivec3 size = {length, height, 1};
+					exportVoxel(voxel, pos, size);
 					for (int y2 = 0; y2 < height; y2++)
 					{
 						for (int x2 = 0; x2 < length; x2++)
 							getVoxel(x + x2, y + y2, z)->faces = 0;
 					}
-					ivec3 pos = {x, y, z};
-					ivec3 size = {length, height, 1};
-					exportVoxel(voxel, pos, size);
 				}
 			}
 		}

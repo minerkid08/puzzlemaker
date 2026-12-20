@@ -4,7 +4,7 @@ if (entity == nil) then
 	error("entity is nil");
 end
 
-local key, value = Item.getKv("portal");
+local key, value = Item.getKvValue("portal");
 
 local portal = "";
 

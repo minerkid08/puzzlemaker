@@ -1,9 +1,9 @@
 #include "cglm/mat4.h"
 #include "cglm/types.h"
 #include "cglm/util.h"
-#include "export/script/api.h"
 #include "lua/lauxlib.h"
 #include "lua/lua.h"
+#include "scriptApi/api.h"
 #include "utils.h"
 
 // mat4.new(): mat4
@@ -30,6 +30,8 @@ static int mat4GetForward(lua_State* l);
 static int mat4GetUp(lua_State* l);
 // mat4.getRight(mat4 mat): vec3
 static int mat4GetRight(lua_State* l);
+// mat4.inverse(mat4 mat): vec3
+static int mat4Inverse(lua_State* l);
 
 void luaGetMat4(lua_State* l, int pos, mat4 out)
 {
@@ -100,6 +102,8 @@ void addMat4Api(lua_State* l)
 	lua_setfield(l, -2, "up");
 	lua_pushcfunction(l, mat4GetRight);
 	lua_setfield(l, -2, "right");
+	lua_pushcfunction(l, mat4Inverse);
+	lua_setfield(l, -2, "inverse");
 	lua_setfield(l, -2, "__index");
 	lua_pushstring(l, "mat4");
 	lua_setfield(l, -2, "__name");
@@ -268,5 +272,16 @@ static int mat4GetRight(lua_State* l)
 	vec[1] = -mat[0][1];
 	vec[2] = -mat[0][2];
 	luaPushVec3(l, vec);
+	return 1;
+}
+
+static int mat4Inverse(lua_State* l)
+{
+	mat4 mat;
+	luaGetMat4(l, 1, mat);
+
+	mat4 dest;
+	glm_mat4_inv(mat, dest);
+	luaPushMat4(l, dest);
 	return 1;
 }

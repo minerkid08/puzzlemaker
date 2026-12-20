@@ -17,6 +17,7 @@ __attribute__((constructor)) static void overlayItemProcInit()
 	callbacks.getBoundingBox = overlayItemGetBoundingBox;
 	callbacks.save = overlayItemSave;
 	callbacks.load = overlayItemLoad;
+	callbacks.deleteItem = overlayItemDelete;
 }
 
 void* loadOverlayItemDef(cJSON* item, ItemDefinition* itemDef)
@@ -39,7 +40,7 @@ void overlayItemInit(Item* item)
 	item->data = 0;
 }
 
-void overlayItemExport(Item* item)
+int overlayItemExport(Item* item)
 {
 	OverlayItemDef* def = item->def->data;
 
@@ -61,7 +62,9 @@ void overlayItemExport(Item* item)
 	overlay->tint[1] = 255;
 	overlay->tint[2] = 255;
 	overlay->tint[3] = 255;
+	return 0;
 }
+
 void overlayItemRender(Item* item)
 {
 	setTransform(item->transform);
@@ -74,6 +77,7 @@ void overlayItemRender(Item* item)
 
 	drawRect(verts, &def->texture);
 }
+
 void overlayItemGetBoundingBox(Item* item, vec3 min, vec3 max)
 {
 	OverlayItemDef* def = item->def->data;
@@ -88,5 +92,8 @@ void overlayItemSave(Item* item, cJSON* json)
 {
 }
 void overlayItemLoad(Item* item, cJSON* json)
+{
+}
+void overlayItemDelete(Item* item)
 {
 }

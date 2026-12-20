@@ -30,6 +30,8 @@ extern GLFWwindow* window;
 
 unsigned int iconTexture = 0;
 
+int popupOpen = 0;
+
 char queueThemeUpdate = 0;
 void loadImguiTheme();
 void unloadImguiTheme();

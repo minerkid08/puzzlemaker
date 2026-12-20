@@ -2,6 +2,7 @@
 #include "dynList.h"
 #include "item/item.h"
 #include "renderer/light.h"
+#include "selection.h"
 #include "utils.h"
 #include <string.h>
 
@@ -25,6 +26,12 @@ Item* getItemList()
 
 void removeItem(Item* item)
 {
+	if (selection.item == item && selection.type == SELECTION_ITEM)
+	{
+		selection.type = SELECTION_NONE;
+		selection.item = 0;
+	}
+	item->def->callbacks->deleteItem(item);
 	int itemCount = dynList_size(itemList);
 	for (int i = 0; i < itemCount; i++)
 	{

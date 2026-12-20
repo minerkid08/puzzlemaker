@@ -4,6 +4,7 @@
 
 #include "compile/compile.h"
 #include "export/export.h"
+#include "ui.h"
 #include <cimgui.h>
 
 float frac = 0;
@@ -16,6 +17,7 @@ void openCompilePopup()
 	frac = 0;
 	compileRunning = 1;
 	igOpenPopup_Str("compile", 0);
+	popupOpen++;
 }
 
 void updateCompilePopup()
@@ -27,6 +29,7 @@ void updateCompilePopup()
 	{
 		cancelCompile();
 		compileRunning = 0;
+		popupOpen--;
 	}
 
 	if (igBeginPopupModal("compile", (bool*)&open, 0))
@@ -63,20 +66,24 @@ void updateCompilePopup()
 
 		if (step != count && (failed == 0))
 		{
-      igBeginDisabled(step == 0);
+			igBeginDisabled(step == 0);
 			if (igButton("cancel", zero))
 			{
 				compileRunning = 0;
 				cancelCompile();
 				igCloseCurrentPopup();
+				popupOpen--;
 			}
-      igEndDisabled();
+			igEndDisabled();
 		}
 		else
 		{
 			compileRunning = 0;
 			if (igButton("done", zero))
+			{
 				igCloseCurrentPopup();
+				popupOpen--;
+			}
 		}
 		if (igIsKeyPressed_Bool(ImGuiKey_Escape, 0))
 		{
@@ -85,6 +92,7 @@ void updateCompilePopup()
 				compileRunning = 0;
 				cancelCompile();
 			}
+			popupOpen--;
 			igCloseCurrentPopup();
 		}
 		igEndPopup();

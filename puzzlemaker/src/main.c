@@ -74,7 +74,7 @@ extern float uiScale;
 const char* commandLine = 0;
 GLFWwindow* window;
 char running = 0;
-extern char compileRunning;
+extern int popupOpen;
 
 float fps = 0;
 float fps2 = 0;
@@ -181,7 +181,7 @@ int main(int argc, const char** argv)
 		cameraMoveForward(moveForward * dt * moveSpeed);
 		cameraMoveRight(moveRight * dt * moveSpeed);
 
-		if (!compileRunning)
+		if (popupOpen == 0)
 		{
 			framebufferBind(&framebuffer);
 			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -566,11 +566,21 @@ void mouseMoveCallback(GLFWwindow* window, double x, double y)
 
 	if (mouseMode == MODE_GRAB)
 	{
-		calcSelectAxis();
-		updateGrab(cameraPos, mouseDir);
+		if (selection.type == SELECTION_ITEM || selection.type == SELECTION_ANTLINE)
+		{
+			calcSelectAxis();
+			updateGrab(cameraPos, mouseDir);
+		}
+		else
+			mouseMode = MODE_NONE;
 	}
 	if (mouseMode == MODE_ROTATE)
-		updateRotate(mx);
+	{
+		if (selection.type == SELECTION_ITEM || selection.type == SELECTION_ANTLINE)
+			updateRotate(mx);
+		else
+			mouseMode = MODE_NONE;
+	}
 
 	if (isSelecting())
 	{

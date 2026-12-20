@@ -17,6 +17,7 @@ typedef struct
 	float scale[2];
 	float offset[2];
   char alignment;
+  char flags;
 } Texture;
 
 unsigned int loadTexture(Package* package, const char* filename, char* flags);

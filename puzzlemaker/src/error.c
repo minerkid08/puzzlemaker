@@ -2,6 +2,7 @@
 #include "dynList.h"
 #include "setjmp.h"
 #include "utils.h"
+#include <assert.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,47 +11,48 @@
 jmp_buf jmpPoint;
 static char jmpActive = 0;
 
-static const char** stackTrace;
+static StackFrame* stackTrace;
 static const char* error = 0;
 
-#ifdef __linux__
+void (*errorFunc)();
+
 __attribute__((constructor)) static void errorInit()
-#else
-void errorInit()
-#endif
 {
-	stackTrace = dynList_new(0, sizeof(const char*));
+	stackTrace = dynList_newR(0, 10, sizeof(StackFrame));
 }
 
-#if defined(_MSC_VER)
-#pragma section(".CRT$XCU", read)
-
-__declspec(allocate(".CRT$XCU")) void (*errorInitPtr)(void) = errorInit;
-
-#pragma comment(linker, "/include:errorInitPtr")
-#endif
-
-void _initErrorStack(const char* initalFrame)
+void _initErrorStack(char* initalFrame)
 {
 	int len = dynList_size(stackTrace);
 	for (int i = 0; i < len; i++)
-		free((char*)stackTrace[i]);
+		free(stackTrace[i].message);
 	dynList_resize((void**)&stackTrace, 1);
-	stackTrace[0] = initalFrame;
+	stackTrace[0].message = initalFrame;
+	stackTrace[0].type = 0;
 	jmpActive = 1;
+}
+
+void pushStackFrameRaw(const char* name)
+{
+	int len = dynList_size(stackTrace);
+	dynList_resize((void**)&stackTrace, len + 1);
+	stackTrace[len].message = strdup(name);
+	stackTrace[len].type = 1;
 }
 
 void pushStackFrame(const char* name)
 {
 	int len = dynList_size(stackTrace);
 	dynList_resize((void**)&stackTrace, len + 1);
-	stackTrace[len] = strdup(name);
+	stackTrace[len].message = strdup(name);
+	stackTrace[len].type = 0;
 }
 
 void popStackFrame()
 {
 	int len = dynList_size(stackTrace);
-	free((char*)stackTrace[len - 1]);
+	assert(len > 0);
+	free(stackTrace[len - 1].message);
 	dynList_resize((void**)&stackTrace, len - 1);
 }
 
@@ -62,7 +64,7 @@ void errorf(const char* fmt, ...)
 	printf("error: %s\n", error);
 	int len = dynList_size(stackTrace);
 	for (int i = 0; i < len; i++)
-		printf("in %s\n", stackTrace[i]);
+		printf("in %s\n", stackTrace[i].message);
 	if (jmpActive)
 	{
 		jmpActive = 0;
@@ -82,7 +84,7 @@ void setError(const char* err)
 	error = strdup(err);
 }
 
-const char** getStackTrace()
+StackFrame* getStackTrace()
 {
 	return stackTrace;
 }
@@ -100,6 +102,6 @@ void endStackTrace()
 	jmpActive = 0;
 	int len = dynList_size(stackTrace);
 	for (int i = 0; i < len; i++)
-		free((char*)stackTrace[i]);
+		free(stackTrace[i].message);
 	dynList_resize((void**)&stackTrace, 0);
 }

@@ -6,6 +6,7 @@
 #include "export/overlay.h"
 #include "export/script/exportScript.h"
 #include "item/item.h"
+#include "scriptApi/api.h"
 #include "ui/fileBrowser.h"
 #include <stdio.h>
 
@@ -40,6 +41,7 @@ int exportMap()
 		}
 	}
 
+	scriptMode = SCRIPT_EXPORT;
 	char requiresPaint = 0;
 	for (int i = 0; i < len; i++)
 	{
@@ -55,8 +57,12 @@ int exportMap()
 				return 1;
 		}
 		else
-			item->def->callbacks->exportItem(item);
+		{
+			if(item->def->callbacks->exportItem(item))
+				return 1;
+		}
 	}
+	scriptMode = SCRIPT_RENDER;
 
 	antlineExport();
 	exportEntitiesProcessOutputs();

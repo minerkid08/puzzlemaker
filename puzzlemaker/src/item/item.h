@@ -31,6 +31,7 @@
 #define ITEM_TYPE_PANEL 2
 #define ITEM_TYPE_VOLUME 3
 #define ITEM_TYPE_OVERLAY 4
+#define ITEM_TYPE_SCRIPT 5
 
 #define ITEM_FLAGS_SNAP_MODE ((1 << 0) | (1 << 1))
 #define ITEM_FLAGS_ROT_RESTRICT ((1 << 2) | (1 << 3) | (1 << 4))
@@ -65,11 +66,12 @@ typedef union {
 typedef struct
 {
 	void (*init)(Item* item);
-	void (*exportItem)(Item* item);
+	int (*exportItem)(Item* item);
 	void (*render)(Item* item);
 	void (*getBoundingBox)(Item* item, vec3 min, vec3 max);
 	void (*save)(Item* item, cJSON* json);
 	void (*load)(Item* item, cJSON* json);
+	void (*deleteItem)(Item* item);
 } ItemCallbacks;
 
 typedef struct

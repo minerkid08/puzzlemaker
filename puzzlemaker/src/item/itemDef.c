@@ -2,6 +2,7 @@
 #include "dynList.h"
 #include "error.h"
 #include "item/entityItem.h"
+#include "item/scriptItem.h"
 #include "item/item.h"
 #include "item/overlayItem.h"
 #include "item/panel.h"
@@ -128,6 +129,11 @@ void loadItemDefinitionFile(Package* package, const char* filename)
 		{
 			def->type = ITEM_TYPE_OVERLAY;
 			def->data = loadOverlayItemDef(item, def);
+		}
+		else if (strcmp(type, "script") == 0)
+		{
+			def->type = ITEM_TYPE_SCRIPT;
+			def->data = loadScriptItemDef(item, def);
 		}
 		else
 			errorf("invalid value for key type type");
@@ -466,4 +472,5 @@ void loadItemDefinitionFile(Package* package, const char* filename)
 		popStackFrame();
 	}
 	cJSON_Delete(json);
+	endStackTrace();
 }

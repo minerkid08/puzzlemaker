@@ -1,16 +1,23 @@
-#include "export/entity.h"
-#include "api.h"
 #include "cglm/euler.h"
 #include "cglm/mat4.h"
 #include "cglm/util.h"
 #include "dynList.h"
 #include "export/brush.h"
+#include "export/entity.h"
+#include "export/script/api.h"
 #include "item/item.h"
 #include "lua/lauxlib.h"
 #include "lua/lua.h"
+#include "scriptApi/api.h"
 #include "utils.h"
 #include <stdio.h>
 #include <string.h>
+
+#define luaGetItem()                                                                                                   \
+	lua_getglobal(l, "Item");                                                                                          \
+	lua_getfield(l, -1, "data");                                                                                       \
+	Item* item = lua_touserdata(l, -1);                                                                                \
+	lua_pop(l, 2)
 
 // Entity.new(string name, string className, vec3 pos, vec3 rot): Entity;
 static int entityNew(lua_State* l);
@@ -37,9 +44,6 @@ static int entityAddOutput(lua_State* l);
 // Entity:markAsIO();
 static int entityMarkAsIO(lua_State* l);
 
-static Item* item;
-static char itemName[50];
-
 Entity* luaGetEntity(lua_State* l, int pos)
 {
 	if (lua_type(l, pos) != LUA_TTABLE)
@@ -54,9 +58,8 @@ Entity* luaGetEntity(lua_State* l, int pos)
 	return &getEntityList()[id];
 }
 
-void addEntityApi(lua_State* l, Item* i)
+void addEntityApi(lua_State* l)
 {
-	item = i;
 	lua_newtable(l);
 
 	luaL_newmetatable(l, "entity");
@@ -92,12 +95,12 @@ void addEntityApi(lua_State* l, Item* i)
 	lua_setfield(l, -2, "getGlobal");
 
 	lua_setglobal(l, "Entity");
-
-	snprintf(itemName, 50, "%s%d", item->def->name, item->index);
 }
 
 int entityNew(lua_State* l)
 {
+	exportCheck();
+	luaGetItem();
 	if (lua_type(l, 1) != LUA_TSTRING)
 		luaL_typeerror(l, 1, "string");
 	if (lua_type(l, 2) != LUA_TSTRING)
@@ -109,7 +112,7 @@ int entityNew(lua_State* l)
 	luaGetVec3(l, 4, rot);
 	Entity* entity = exportCreateEntity();
 	char name[64];
-	snprintf(name, 64, "%s-%s", itemName, lua_tostring(l, 1));
+	snprintf(name, 64, "%s%d-%s", item->def->name, item->index, lua_tostring(l, 1));
 	entity->name = strdup(name);
 	entity->className = strdup(lua_tostring(l, 2));
 	entity->script = 1;
@@ -128,6 +131,7 @@ int entityNew(lua_State* l)
 
 int entityNewGlobal(lua_State* l)
 {
+	exportCheck();
 	if (lua_type(l, 1) != LUA_TSTRING)
 		luaL_typeerror(l, 1, "string");
 	if (lua_type(l, 2) != LUA_TSTRING)
@@ -156,6 +160,7 @@ int entityNewGlobal(lua_State* l)
 
 int entityGetGlobal(lua_State* l)
 {
+	exportCheck();
 	if (lua_type(l, 1) != LUA_TSTRING)
 		luaL_typeerror(l, 1, "string");
 
@@ -186,6 +191,7 @@ int entityGetGlobal(lua_State* l)
 
 int entitySetPosition(lua_State* l)
 {
+	exportCheck();
 	Entity* entity = luaGetEntity(l, 1);
 	vec3 pos;
 	luaGetVec3(l, 2, pos);
@@ -195,6 +201,7 @@ int entitySetPosition(lua_State* l)
 
 int entitySetRotation(lua_State* l)
 {
+	exportCheck();
 	Entity* entity = luaGetEntity(l, 1);
 	vec3 rot;
 	luaGetVec3(l, 2, rot);
@@ -204,6 +211,7 @@ int entitySetRotation(lua_State* l)
 
 int entityTransform(lua_State* l)
 {
+	exportCheck();
 	Entity* entity = luaGetEntity(l, 1);
 	vec3 pos;
 	vec3 rot;
@@ -251,6 +259,7 @@ int entityTransform(lua_State* l)
 
 static int entityTransformMat(lua_State* l)
 {
+	exportCheck();
 	Entity* entity = luaGetEntity(l, 1);
 	mat4 transform;
 	luaGetMat4(l, 2, transform);
@@ -286,6 +295,7 @@ static int entityTransformMat(lua_State* l)
 
 int entityAttachBrush(lua_State* l)
 {
+	exportCheck();
 	Entity* entity = luaGetEntity(l, 1);
 	Brush* brush = luaGetBrush(l, 2);
 
@@ -295,6 +305,7 @@ int entityAttachBrush(lua_State* l)
 
 int entitySetKv(lua_State* l)
 {
+	exportCheck();
 	Entity* entity = luaGetEntity(l, 1);
 	if (lua_type(l, 2) != LUA_TSTRING)
 		luaL_typeerror(l, 2, "string");
@@ -334,6 +345,7 @@ int entitySetKv(lua_State* l)
 
 int entitySetInstanceKv(lua_State* l)
 {
+	exportCheck();
 	Entity* entity = luaGetEntity(l, 1);
 	if (lua_type(l, 2) != LUA_TSTRING)
 		luaL_typeerror(l, 2, "string");
@@ -379,6 +391,7 @@ int entitySetInstanceKv(lua_State* l)
 
 int entityAddOutput(lua_State* l)
 {
+	exportCheck();
 	if (lua_gettop(l) == 4)
 		lua_pushnil(l);
 	if (lua_gettop(l) == 5)
@@ -414,7 +427,10 @@ int entityAddOutput(lua_State* l)
 		else if (target[0] == '@')
 			snprintf(entName, 64, "%s", target + 1);
 		else
-			snprintf(entName, 64, "%s-%s", itemName, lua_tostring(l, 3));
+		{
+			luaGetItem();
+			snprintf(entName, 64, "%s%d-%s", item->def->name, item->index, lua_tostring(l, 3));
+		}
 	}
 	const char* input = lua_tostring(l, 4);
 	const char* arg = "";
@@ -430,10 +446,12 @@ int entityAddOutput(lua_State* l)
 
 int entityMarkAsIO(lua_State* l)
 {
+	exportCheck();
+	luaGetItem();
 	Entity* entity = luaGetEntity(l, 1);
 
-	if(item->ioEnt)
-		luaL_error(l, "io ent is already set for item"); 
+	if (item->ioEnt)
+		luaL_error(l, "io ent is already set for item");
 
 	item->ioEnt = strdup(entity->name);
 	entity->outputs = item->outputs;

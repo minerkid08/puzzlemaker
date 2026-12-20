@@ -273,10 +273,6 @@ void load()
 		item->hidden = jsonGetBoolC(itemJson, "hidden", 0);
 		item->snapDir = jsonGetIntC(itemJson, "snapDir", 0);
 
-		item->def->callbacks->load(item, itemJson);
-
-		updateItemTransformRot(item);
-
 		cJSON* outputList = jsonGetArray(itemJson, "outputs");
 		int outputCount = cJSON_GetArraySize(outputList);
 		dynList_resize((void**)&item->outputs, outputCount);
@@ -306,6 +302,7 @@ void load()
 			output->input = (InputDef*)inputName;
 			popStackFrame();
 		}
+
 		popStackFrame();
 
 		cJSON* kvJson = jsonGetObject(itemJson, "kv");
@@ -364,6 +361,11 @@ void load()
 			}
 		}
 		popStackFrame();
+
+		item->def->callbacks->load(item, itemJson);
+
+		updateItemTransformRot(item);
+
 		popStackFrame();
 	}
 	popStackFrame();

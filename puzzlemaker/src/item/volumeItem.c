@@ -21,6 +21,7 @@ __attribute__((constructor)) static void volumeItemProcInit()
 	callbacks.getBoundingBox = volumeItemGetBoundingBox;
 	callbacks.save = volumeItemSave;
 	callbacks.load = volumeItemLoad;
+	callbacks.deleteItem = volumeItemDelete;
 }
 
 void* loadVolumeItemDef(cJSON* item, ItemDefinition* itemDef)
@@ -166,7 +167,7 @@ void volumeItemRender(Item* item)
 	drawRect(rectVerts, &def->material);
 }
 
-void volumeItemExport(Item* item)
+int volumeItemExport(Item* item)
 {
 	VolumeItemDef* def = item->def->data;
 	VolumeItemData* data = item->data;
@@ -227,6 +228,8 @@ void volumeItemExport(Item* item)
 		if (dynList_size(item->outputs))
 			ent->outputs = item->outputs;
 	}
+
+	return 0;
 }
 
 void volumeItemSave(Item* item, cJSON* json)
@@ -267,4 +270,8 @@ void volumeItemGetBoundingBox(Item* item, vec3 min, vec3 max)
 	max[0] = data->size[0];
 	max[1] = data->size[1];
 	max[2] = data->size[2];
+}
+
+void volumeItemDelete(Item* item)
+{
 }

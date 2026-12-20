@@ -1,5 +1,4 @@
 #include "cglm/vec3.h"
-#include "export/script/api.h"
 #include <cglm/cglm.h>
 #include <lua/lauxlib.h>
 #include <lua/lua.h>
@@ -20,6 +19,8 @@ static int vec3Scale(lua_State* l);
 static int vec3Dot(lua_State* l);
 // vec3.cross(vec3 a, vec3 b): vec3
 static int vec3Cross(lua_State* l);
+// vec3.lookAt(vec3 target): vec3
+static int vec3LookAt(lua_State* l);
 
 void luaGetVec3(lua_State* l, int pos, vec3 out)
 {
@@ -74,6 +75,8 @@ void addVec3Api(lua_State* l)
 	lua_setfield(l, -2, "dot");
 	lua_pushcfunction(l, vec3Cross);
 	lua_setfield(l, -2, "cross");
+	lua_pushcfunction(l, vec3LookAt);
+	lua_setfield(l, -2, "lookAt");
 	lua_setfield(l, -2, "__index");
 	lua_pushstring(l, "vec2");
 	lua_setfield(l, -2, "__name");
@@ -201,5 +204,34 @@ static int vec3Cross(lua_State* l)
 	glm_vec3_cross(a, b, vec);
 
 	luaPushVec3(l, vec);
+	return 1;
+}
+
+static int vec3LookAt(lua_State* l)
+{
+	vec3 norm;
+	luaGetVec3(l, 1, norm);
+
+	glm_normalize(norm);
+	vec3 out;
+
+	float xyDist = sqrtf(norm[0] * norm[0] + norm[2] * norm[2]);
+	out[0] = -atan2f(norm[1], xyDist);
+	if (xyDist > 0.001f)
+		out[1] = (atan2f(norm[0], norm[2]));
+	else
+	{
+		vec3 left;
+		float f2 = modff(fabsf(norm[2] + 0.5f), &left[0]);
+		left[0] = -norm[1];
+		left[1] = norm[0] - f2 * norm[2];
+		out[1] = atan2f(-left[0], left[1]);
+	}
+
+	out[0] = glm_deg(out[0]);
+	out[1] = glm_deg(out[1]);
+	out[2] = 0.0f;
+
+	luaPushVec3(l, out);
 	return 1;
 }

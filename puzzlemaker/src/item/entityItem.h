@@ -22,8 +22,9 @@ typedef struct
 
 void* loadEntityItemDef(cJSON* json, ItemDefinition* def);
 void entityItemInit(Item* item);
-void entityItemExport(Item* item);
+int entityItemExport(Item* item);
 void entityItemRender(Item* item);
 void entityItemGetBoundingBox(Item* item, vec3 min, vec3 max);
 void entityItemSave(Item* item, cJSON* json); 
 void entityItemLoad(Item* item, cJSON* json); 
+void entityItemDelete(Item* item); 

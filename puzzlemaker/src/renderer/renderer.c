@@ -50,7 +50,7 @@ extern char shadow;
 #define NUM_VERTS NUM_QUADS * 4
 
 static mat4 camMat;
-static mat4 transform;
+mat4 rendererTransform;
 mat4 shadowCamMat;
 mat4 shadowProjMat;
 
@@ -106,7 +106,7 @@ void setProjMat(mat4 mat)
 
 void setTransform(mat4 mat)
 {
-	memcpy(transform, mat, sizeof(mat4));
+	memcpy(rendererTransform, mat, sizeof(mat4));
 }
 
 #define glErrCheck()                                                                                                   \
@@ -418,7 +418,7 @@ void drawRectTint(vec3* positions, vec4 tint, Texture* texture)
 
 	for (int i = 0; i < 4; i++)
 	{
-		glm_mat4_mulv3(transform, positions[i], 1, verts[i].pos);
+		glm_mat4_mulv3(rendererTransform, positions[i], 1, verts[i].pos);
 		memcpy(verts[i].tint, tint, sizeof(float) * 4);
 		verts[i].mat = tex;
 	}
@@ -444,10 +444,10 @@ void drawRectTintInv(vec3* positions, vec4 tint, Texture* texture)
 		memcpy(verts[i].tint, tint, sizeof(float) * 4);
 		verts[i].mat = tex;
 	}
-	glm_mat4_mulv3(transform, positions[0], 1, verts[1].pos);
-	glm_mat4_mulv3(transform, positions[1], 1, verts[0].pos);
-	glm_mat4_mulv3(transform, positions[2], 1, verts[3].pos);
-	glm_mat4_mulv3(transform, positions[3], 1, verts[2].pos);
+	glm_mat4_mulv3(rendererTransform, positions[0], 1, verts[1].pos);
+	glm_mat4_mulv3(rendererTransform, positions[1], 1, verts[0].pos);
+	glm_mat4_mulv3(rendererTransform, positions[2], 1, verts[3].pos);
+	glm_mat4_mulv3(rendererTransform, positions[3], 1, verts[2].pos);
 
 	configVerts(texture);
 
@@ -472,7 +472,7 @@ void drawRectTile(vec3* positions, float uStart, float uEnd, float vStart, float
 
 	for (int i = 0; i < 4; i++)
 	{
-		glm_mat4_mulv3(transform, positions[i], 1, verts[i].pos);
+		glm_mat4_mulv3(rendererTransform, positions[i], 1, verts[i].pos);
 		verts[i].tint[0] = 1;
 		verts[i].tint[1] = 1;
 		verts[i].tint[2] = 1;
@@ -514,10 +514,10 @@ void drawRectTileInv(vec3* positions, float uStart, float uEnd, float vStart, fl
 		verts[i].mat = tex;
 	}
 
-	glm_mat4_mulv3(transform, positions[0], 1, verts[1].pos);
-	glm_mat4_mulv3(transform, positions[1], 1, verts[0].pos);
-	glm_mat4_mulv3(transform, positions[2], 1, verts[3].pos);
-	glm_mat4_mulv3(transform, positions[3], 1, verts[2].pos);
+	glm_mat4_mulv3(rendererTransform, positions[0], 1, verts[1].pos);
+	glm_mat4_mulv3(rendererTransform, positions[1], 1, verts[0].pos);
+	glm_mat4_mulv3(rendererTransform, positions[2], 1, verts[3].pos);
+	glm_mat4_mulv3(rendererTransform, positions[3], 1, verts[2].pos);
 
 	configVerts(0);
 

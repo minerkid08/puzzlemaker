@@ -80,8 +80,9 @@ typedef struct
 
 void* loadPanelItemDef(cJSON* json, ItemDefinition* def);
 void panelItemInit(Item* item);
-void panelItemExport(Item* item);
+int panelItemExport(Item* item);
 void panelItemRender(Item* item);
 void panelItemSave(Item* item, cJSON* json);
 void panelItemLoad(Item* item, cJSON* json);
 void panelItemGetBoundingBox(Item* item, vec3 min, vec3 max);
+void panelItemDelete(Item* item);

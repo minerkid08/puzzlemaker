@@ -43,6 +43,7 @@ void openErrorPopup()
 {
 	errorActive = 1;
 	queueErrorPopup = 1;
+	popupOpen++;
 }
 
 void openP2ceErrorPopup()
@@ -57,6 +58,7 @@ void openP2ceErrorPopup()
 	}
 	p2ce[j] = 0;
 	p2ceQueuePopup = 1;
+	popupOpen++;
 }
 
 void renderErrorPopup()
@@ -69,12 +71,16 @@ void renderErrorPopup()
 		if (running == 0)
 			exit(1);
 		clearError();
+		if (errorFunc)
+			errorFunc();
+		errorFunc = 0;
 		errorActive = 0;
+		popupOpen--;
 	}
 
 	if (p2ceOpen == 0 && p2ceWasOpen)
 	{
-		p2ceWasOpen= 0;
+		p2ceWasOpen = 0;
 		free(p2ce);
 	}
 
@@ -100,14 +106,19 @@ void renderErrorPopup()
 	if (igBeginPopupModal("Error", (bool*)&open, 0))
 	{
 		const char* errorMsg = getError();
-		const char** stackTrace = getStackTrace();
+		StackFrame* stackTrace = getStackTrace();
 		if (errorMsg)
 			igText("error: %s", errorMsg);
 		if (stackTrace)
 		{
 			int len = dynList_size(stackTrace);
 			for (int i = 0; i < len; i++)
-				igText("in %s", stackTrace[i]);
+			{
+				if (stackTrace[i].type == 0)
+					igText("in %s", stackTrace[i].message);
+				else
+					igText("%s", stackTrace[i].message);
+			}
 		}
 		if (metadataLoaded)
 		{
@@ -117,6 +128,8 @@ void renderErrorPopup()
 				igCloseCurrentPopup();
 			packageManagerRender();
 		}
+		if (igButton("Close", zero))
+			igCloseCurrentPopup();
 		igEndPopup();
 	}
 

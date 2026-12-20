@@ -6,12 +6,50 @@
 
 extern Package* packageList;
 
+char packageName[64];
+
 static int pstrcmp(const void* a, const void* b)
 {
 	return strcmp(*(const char**)a, *(const char**)b);
 }
 
 Package* processPackageString(Package* p, const char* filename, int* offset)
+{
+	Package* package = p;
+	if (startsWith(filename, "__"))
+	{
+		int len = strlen(filename);
+		int j = 0;
+		for (int i = 2; i < len; i++)
+		{
+			if (filename[i] == '_' && filename[i + 1] == '_')
+			{
+				*offset = i + 3;
+				break;
+			}
+			packageName[j++] = filename[i];
+		}
+		packageName[j] = 0;
+		len = dynList_size(packageList);
+		package = 0;
+		for (int i = 0; i < len; i++)
+		{
+			Package* p = &packageList[i];
+			if (!p->enabled)
+				continue;
+			if (strcmp(p->name, packageName) == 0)
+			{
+				package = p;
+				break;
+			}
+		}
+		if (package == 0)
+			errorf("error loading %s\nno enabled package with the name %s", filename, packageName);
+	}
+	return package;
+}
+
+Package* processPackageString2(Package* p, const char* filename, int* offset)
 {
 	Package* package = p;
 	if (startsWith(filename, "__"))
@@ -43,7 +81,7 @@ Package* processPackageString(Package* p, const char* filename, int* offset)
 			}
 		}
 		if (package == 0)
-			errorf("error loading %s\nno enabled package with the name %s", filename, packageName);
+			return 0;
 	}
 	return package;
 }
